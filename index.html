@@ -98,12 +98,33 @@ button{cursor:pointer;border:0;background:none}
 .prog{margin:0 16px 12px;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
 .prog div{height:100%;width:0;background:var(--blue);transition:width .2s}
 .pmedia{width:100%;max-height:70vh;object-fit:contain;background:#000;display:block;border-radius:24px}
+.acts{display:flex;gap:6px;padding:6px 0 0}
+.act{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px 0 4px;font-size:14px;font-weight:700;border-radius:16px}
 .fcard{margin:12px 16px;border-radius:28px;background:var(--card);padding:12px}
 .fhead{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;width:100%;text-align:left;font-size:14px}
 .fav{width:38px;height:38px;border-radius:14px;background:var(--avatar);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
 .fav img{width:100%;height:100%;object-fit:cover}
 .fmedia{width:100%;border-radius:20px;display:block;max-height:75vh;object-fit:cover;background:#000}
 .rescard{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:12px;border-radius:22px;background:var(--card);width:calc(100% - 32px);text-align:left}
+.chathead{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:10px;padding:14px 12px;border-bottom:1px solid var(--soft)}
+.msgs{display:flex;flex-direction:column;gap:6px;padding:12px 14px 150px}
+.bub{max-width:78%;padding:10px 14px;border-radius:22px;font-size:15px;line-height:21px;word-break:break-word;white-space:pre-wrap;text-align:left}
+.bub.mine{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.bub.theirs{align-self:flex-start;background:var(--soft);border-bottom-left-radius:6px}
+.bub .q{border-left:4px solid currentColor;background:#0000001a;border-radius:12px;padding:6px 10px;margin-bottom:6px;font-size:13px;opacity:.9}
+.bub img{max-width:100%;border-radius:16px;display:block}
+.bub .meta{font-size:11px;opacity:.75;margin-top:4px}
+.seen{align-self:flex-end;font-size:11px;color:var(--muted)}
+.mbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:456px;background:#fff;z-index:6}
+.mbar .row2{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:28px;padding:4px 6px}
+.mbar input[type=text]{flex:1;min-height:48px;border:0;background:none;font-size:16px;padding:0 8px;outline:none}
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:16px;padding:8px 12px;margin-bottom:8px;font-size:13px}
+.crow{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:12px;border-radius:22px;background:var(--card);width:calc(100% - 32px);text-align:left}
+.dot{width:10px;height:10px;border-radius:5px;background:var(--blue);flex:none}
+.navdot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:5px;background:#e0245e;border:2px solid #fff}
+.nav button{position:relative}
+.obtn{text-align:center;font-size:12px}
+.obtn span{width:64px;height:64px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
 .link{color:var(--blue);font-weight:700;font-size:14px;min-height:44px}
 .srow .tick{margin-left:auto}
 
@@ -121,7 +142,7 @@ button{cursor:pointer;border:0;background:none}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, collection, query, where, getCountFromServer, writeBatch, serverTimestamp, increment }
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, getCountFromServer, orderBy, limit, onSnapshot, arrayUnion, writeBatch, serverTimestamp, increment }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -178,6 +199,10 @@ let feed = null, feedUid = "", feedLoading = false;
 let viewUser = null, viewPosts = [], viewFollowing = false, viewFollowers = 0, userLoading = false, backView = "home";
 let sq = "", sres = null;   // search text / result (null | "none" | profile)
 const profileCache = {};
+let chats = [], unsubChats = null, chatsUid = "", curChat = null, unsubMsgs = null, unsubPres = null, replyTo = null, chatBack = "chats";
+let presTimer = null, presBound = false, presUid = "";
+let myLikes = new Set(), likesUid = "";
+const likeBusy = new Set();
 const $app = document.getElementById("app");
 
 /* ---------- helpers ---------- */
@@ -197,8 +222,12 @@ const P = {
   edit: '<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',
   out: '<path d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4M16 8l4 4-4 4M20 12H9"/>',
   swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  heart: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>',
+  send: '<path d="M21 4L3 11l7 3 3 7z"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18M10.6 6.1A10 10 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.8C3.7 8.6 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 004.2 4.2"/>'
 };
@@ -337,6 +366,7 @@ const byNewest = (a, b) => (b.createdAt?.seconds || 9e12) - (a.createdAt?.second
 async function loadFeed() {
   if (feedLoading) return; feedLoading = true;
   try {
+    await ensureLikes();
     const f = await getDocs(query(collection(db, "follows"), where("followerUid", "==", me.uid)));
     const uids = [me.uid, ...f.docs.map(d => d.data().followedUid)].slice(0, 30);
     const chunks = []; for (let i = 0; i < uids.length; i += 10) chunks.push(uids.slice(i, i + 10));
@@ -353,7 +383,7 @@ async function openUser(uid) {
   backView = view === "user" ? backView : view; userLoading = true; viewUser = null; view = "user"; render(); window.scrollTo(0, 0);
   try {
     const [p, posts, fol, cnt] = await Promise.all([
-      getProfile(uid), getDocs(query(collection(db, "posts"), where("uid", "==", uid))), isFollowing(uid), followerCount(uid)]);
+      getProfile(uid), getDocs(query(collection(db, "posts"), where("uid", "==", uid))), isFollowing(uid), followerCount(uid), ensureLikes()]);
     if (!p) throw new Error("Account not found.");
     viewUser = p; viewPosts = posts.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNewest); viewFollowing = fol; viewFollowers = cnt;
   } catch (e) { toast(errMsg(e)); userLoading = false; view = backView; return render(); }
@@ -365,6 +395,172 @@ async function searchUser(q) {
   const s = await getDoc(doc(db, "usernames", q));
   if (!s.exists()) return "none";
   return (await getProfile(s.data().uid)) || "none";
+}
+
+/* ---------- messenger ---------- */
+const convId = (a, b) => [a, b].sort().join("_");
+const otherOf = c => c.members.find(u => u !== me.uid);
+const tsSec = x => x?.seconds ?? (x?.toMillis ? x.toMillis() / 1000 : 0);
+function fmtTime(ts) {
+  const s = tsSec(ts); if (!s) return "";
+  const d = new Date(s * 1000), n = new Date();
+  return d.toDateString() === n.toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+const isUnread = c => !!c.lastSenderUid && c.lastSenderUid !== me.uid && tsSec(c.updatedAt) > tsSec(c.readAt?.[me.uid]);
+function updateDot() {
+  const el = document.getElementById("chatDot"); if (el) el.hidden = !chats.some(isUnread);
+}
+function startChats() {
+  if (unsubChats && chatsUid === me.uid) return;
+  stopChats(); chatsUid = me.uid;
+  unsubChats = onSnapshot(query(collection(db, "conversations"), where("members", "array-contains", me.uid)), snap => {
+    chats = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).filter(c => c.members?.length === 2 && c.lastSenderUid)
+      .sort((a, b) => tsSec(b.updatedAt) - tsSec(a.updatedAt));
+    Promise.all(chats.map(c => getProfile(otherOf(c)).catch(() => null))).then(() => { if (view === "chats") render(); else updateDot(); });
+    if (view === "chats") render(); else updateDot();
+  }, () => {});
+}
+function stopChats() { if (unsubChats) unsubChats(); unsubChats = null; chats = []; chatsUid = ""; }
+function stopThread() { if (unsubMsgs) unsubMsgs(); if (unsubPres) unsubPres(); unsubMsgs = unsubPres = null; }
+function beat(on) {
+  if (!me || !auth?.currentUser) return;
+  const b = writeBatch(db); b.set(doc(db, "userPresence", me.uid), { uid: me.uid, online: on, lastSeen: serverTimestamp() }); b.commit().catch(() => {});
+}
+function startPresence() {
+  clearInterval(presTimer); beat(true);
+  presTimer = setInterval(() => { if (document.visibilityState === "visible") beat(true); }, 5 * 60 * 1000);
+  if (!presBound) { presBound = true; document.addEventListener("visibilitychange", () => beat(document.visibilityState === "visible")); }
+}
+function presenceText(p) {
+  if (!p) return "";
+  const age = Date.now() / 1000 - tsSec(p.lastSeen);
+  if (p.online && age < 7 * 60) return "Online";
+  return tsSec(p.lastSeen) ? "Last seen " + fmtTime(p.lastSeen) : "";
+}
+async function openChat(uid, from) {
+  chatBack = from || (view === "chat" ? chatBack : view);
+  try { await getProfile(uid); } catch {}
+  curChat = { uid, cid: convId(me.uid, uid) }; replyTo = null; view = "chat"; render(); window.scrollTo(0, 0);
+}
+function photoToData(file, max = 720) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = 0.72, d = c.toDataURL("image/jpeg", q);
+      while (d.length > 450000 && q > 0.3) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+      d.length > 480000 ? reject(new Error("This photo is too big to send.")) : resolve(d);
+    };
+    img.onerror = () => reject(new Error("Couldn’t read this photo."));
+    img.src = url;
+  });
+}
+async function sendMessage({ type = "text", text = "", mediaData = "" }) {
+  const cid = curChat.cid, other = curChat.uid;
+  const msg = { senderUid: me.uid, type, text, mediaData, createdAt: serverTimestamp(), deliveredTo: [], seenBy: [] };
+  if (replyTo) msg.replyTo = { id: replyTo.id, senderUid: replyTo.senderUid, type: replyTo.type, text: (replyTo.type === "image" ? "Photo" : replyTo.text).slice(0, 80) };
+  const cref = doc(db, "conversations", cid);
+  const b1 = writeBatch(db);
+  b1.set(cref, { members: [me.uid, other].sort(), lastText: (type === "image" ? "Photo" : text).slice(0, 80), lastSenderUid: me.uid, updatedAt: serverTimestamp() }, { merge: true });
+  await b1.commit();                                   // the chat must exist before its first message
+  const b2 = writeBatch(db);
+  b2.set(doc(collection(db, "conversations", cid, "messages")), msg);
+  await b2.commit();
+}
+
+/* ---------- likes & comments ---------- */
+const allPosts = () => [...(feed || []), ...(myPosts || []), ...(viewPosts || []), curPost].filter(Boolean);
+const findPost = id => allPosts().find(p => p.id === id);
+const patchPost = (id, fn) => new Set(allPosts().filter(p => p.id === id)).forEach(fn);
+async function ensureLikes() {
+  if (likesUid === me.uid) return;
+  try {
+    const s = await getDocs(query(collection(db, "likes"), where("uid", "==", me.uid)));
+    myLikes = new Set(s.docs.map(d => d.data().postId)); likesUid = me.uid;
+  } catch { myLikes = new Set(); }
+}
+function actionsHTML(p) {
+  const liked = myLikes.has(p.id);
+  const heart = ic(P.heart, 26, liked ? "#c5221f" : "#111111").replace('fill="none"', liked ? 'fill="#c5221f"' : 'fill="none"');
+  return `<div class="acts" data-actions="${p.id}">
+    <button class="act" data-like="${p.id}" aria-label="${liked ? "Unlike" : "Like"}" aria-pressed="${liked}">${heart}<span>${p.likesCount || 0}</span></button>
+    <button class="act" data-comment="${p.id}" aria-label="Comments">${ic(P.chat, 26)}<span>${p.commentsCount || 0}</span></button></div>`;
+}
+function bindActions(root = document) {
+  root.querySelectorAll("[data-like]").forEach(b => b.onclick = () => toggleLike(b.dataset.like));
+  root.querySelectorAll("[data-comment]").forEach(b => b.onclick = () => openComments(b.dataset.comment));
+}
+function refreshActions(id) {
+  const p = findPost(id); if (!p) return;
+  document.querySelectorAll(`[data-actions="${id}"]`).forEach(el => { el.outerHTML = actionsHTML(p); });
+  bindActions(document);
+}
+async function toggleLike(id) {
+  if (likeBusy.has(id) || !findPost(id)) return; likeBusy.add(id);
+  const liked = myLikes.has(id);
+  if (liked) myLikes.delete(id); else myLikes.add(id);
+  patchPost(id, x => { x.likesCount = Math.max(0, (x.likesCount || 0) + (liked ? -1 : 1)); }); refreshActions(id);
+  try {
+    const b = writeBatch(db), ref = doc(db, "likes", id + "_" + me.uid), pref = doc(db, "posts", id);
+    if (liked) { b.delete(ref); b.update(pref, { likesCount: increment(-1) }); }
+    else { b.set(ref, { postId: id, uid: me.uid, createdAt: serverTimestamp() }); b.update(pref, { likesCount: increment(1) }); }
+    await b.commit();
+  } catch (e) {
+    if (liked) myLikes.add(id); else myLikes.delete(id);
+    patchPost(id, x => { x.likesCount = Math.max(0, (x.likesCount || 0) + (liked ? 1 : -1)); }); refreshActions(id);
+    toast(errMsg(e));
+  }
+  likeBusy.delete(id);
+}
+async function openComments(id) {
+  const p = findPost(id); if (!p) return;
+  const { o } = sheet(`
+    <div style="padding:0 20px 8px;font-weight:700;font-size:17px">Comments</div>
+    <div id="cList" style="max-height:45vh;overflow:auto;padding:0 20px" aria-live="polite"><p class="muted center" style="font-size:14px">Loading…</p></div>
+    <form id="cForm" style="display:flex;gap:8px;padding:12px 16px 0">
+      <label class="field" style="flex:1;margin:0"><input id="cIn" maxlength="500" placeholder="Add a comment…" aria-label="Add a comment" autocomplete="off"></label>
+      <button class="iconbtn" style="width:54px;height:54px;border-radius:20px;background:var(--blue)" aria-label="Send">${ic(P.send, 24, "#ffffff")}</button>
+    </form>`);
+  let list = [];
+  const draw = () => {
+    const el = o.querySelector("#cList");
+    if (!list.length) { el.innerHTML = `<p class="muted center" style="font-size:14px">No comments yet. Be the first.</p>`; return; }
+    el.innerHTML = list.map(c => `<div class="row" style="gap:8px;padding:8px 0;align-items:flex-start">
+      <div style="flex:1;font-size:14px;line-height:20px;white-space:pre-wrap"><b>${esc(c.username)}</b> ${esc(c.text)}</div>
+      ${(c.uid === me.uid || p.uid === me.uid) ? `<button class="iconbtn" style="width:36px;height:36px;border-radius:12px" data-cdel="${c.id}" aria-label="Delete comment">${ic(P.trash, 18, "#c5221f")}</button>` : ""}</div>`).join("");
+    el.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => delComment(b.dataset.cdel));
+    el.scrollTop = el.scrollHeight;
+  };
+  async function delComment(cid) {
+    try {
+      const b = writeBatch(db);
+      b.delete(doc(db, "posts", id, "comments", cid)); b.update(doc(db, "posts", id), { commentsCount: increment(-1) });
+      await b.commit();
+      list = list.filter(c => c.id !== cid); patchPost(id, x => { x.commentsCount = Math.max(0, (x.commentsCount || 1) - 1); }); refreshActions(id); draw();
+    } catch (e) { toast(errMsg(e)); }
+  }
+  try {
+    const s = await getDocs(query(collection(db, "posts", id, "comments"), orderBy("createdAt", "asc")));
+    list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { toast(errMsg(e)); }
+  draw();
+  o.querySelector("#cForm").onsubmit = async e => {
+    e.preventDefault();
+    const inp = o.querySelector("#cIn"), text = inp.value.trim(); if (!text) return; inp.disabled = true;
+    try {
+      const cid = doc(collection(db, "posts", id, "comments")).id, b = writeBatch(db);
+      b.set(doc(db, "posts", id, "comments", cid), { uid: me.uid, username: me.username, text, createdAt: serverTimestamp() });
+      b.update(doc(db, "posts", id), { commentsCount: increment(1) });
+      await b.commit();
+      list.push({ id: cid, uid: me.uid, username: me.username, text });
+      patchPost(id, x => { x.commentsCount = (x.commentsCount || 0) + 1; }); refreshActions(id);
+      inp.value = ""; draw();
+    } catch (x) { toast(errMsg(x)); }
+    inp.disabled = false; inp.focus();
+  };
 }
 
 /* ---------- posts ---------- */
@@ -414,7 +610,7 @@ async function createPost(file, caption, onProgress) {
   const isVideo = file.type.startsWith("video/");
   const r = await cloudUpload(isVideo ? file : await toBlob(file), onProgress);
   const id = doc(collection(db, "posts")).id;
-  const post = { uid: me.uid, username: me.username, name: me.name, caption, mediaUrl: r.secure_url, mediaType: r.resource_type === "video" ? "video" : "image", createdAt: serverTimestamp() };
+  const post = { uid: me.uid, username: me.username, name: me.name, caption, mediaUrl: r.secure_url, mediaType: r.resource_type === "video" ? "video" : "image", likesCount: 0, commentsCount: 0, createdAt: serverTimestamp() };
   const b = writeBatch(db);
   b.set(doc(db, "posts", id), post);
   b.update(doc(db, "users", me.uid), { postsCount: increment(1) });
@@ -433,6 +629,7 @@ async function deletePost(p) {
 async function loadMyPosts() {
   if (loadingPosts) return; loadingPosts = true;
   try {
+    await ensureLikes();
     const snap = await getDocs(query(collection(db, "posts"), where("uid", "==", me.uid)));
     myPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 9e12) - (a.createdAt?.seconds || 9e12));
     postsUid = me.uid;
@@ -454,7 +651,7 @@ async function switchTo(slot) {
     }
     const p = await loadProfile(auth.currentUser.uid);
     if (!p) throw new Error("Couldn’t load this account.");
-    me = p; upsertAcc(slot, me); view = "home"; render(); window.scrollTo(0, 0);
+    stopThread(); stopChats(); me = p; upsertAcc(slot, me); view = "home"; render(); window.scrollTo(0, 0);
   } catch (e) { toast(errMsg(e)); }
 }
 function removeAccount(slot) {
@@ -466,7 +663,7 @@ function removeAccount(slot) {
   render();
 }
 async function logOutCurrent() {
-  const slot = activeSlot;
+  const slot = activeSlot; stopThread(); stopChats(); beat(false);
   await signOut(auth).catch(() => {});
   accounts = accounts.filter(a => a.slot !== slot); saveAcc();
   me = null; activeSlot = ""; lsSet(ACT_KEY, ""); view = "home";
@@ -479,6 +676,11 @@ function cancelAdd() { if (prevSlot) use(prevSlot); view = "home"; render(); }
 function render() {
   if (!ready) return;
   if (!me || view === "auth") return renderAuth();
+  if (chatsUid !== me.uid) startChats();
+  if (presUid !== me.uid) { presUid = me.uid; startPresence(); }
+  if (view !== "chat") stopThread();
+  if (view === "chat" && curChat) return renderChat();
+  if (view === "chats") return renderChats();
   if (view === "edit") return renderEdit();
   if (view === "create") return renderCreate();
   if (view === "post" && curPost) return renderPost();
@@ -575,6 +777,7 @@ function feedCard(p) {
   return `<article class="fcard">
     <button class="fhead" data-user="${p.uid}"><span class="fav">${av}</span><span><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></span></button>
     ${media}
+    ${actionsHTML(p)}
     ${p.caption ? `<p style="font-size:15px;line-height:22px;margin:12px 4px 4px;white-space:pre-wrap"><b>${esc(p.username)}</b> ${esc(p.caption)}</p>` : ""}
   </article>`;
 }
@@ -664,7 +867,7 @@ function renderShell(inner) {
     <button data-go="home" aria-label="Home">${ic(P.home, 26, on("home"))}</button>
     <button data-go="search" aria-label="Search">${ic(P.search, 26, on("search"))}</button>
     <button class="plus" data-go="create" aria-label="Create">${ic(P.plus, 24, "#ffffff")}</button>
-    <button data-soon aria-label="Chats">${ic(P.chat, 26, "#111111")}</button>
+    <button data-go="chats" aria-label="Chats">${ic(P.chat, 26, on("chats"))}<span class="navdot" id="chatDot" ${chats.some(isUnread) ? "" : "hidden"}></span></button>
     <button data-go="profile" aria-label="Profile"><span class="mini">${me.photo ? `<img src="${me.photo}" alt="">` : ""}</span></button>
   </nav>`;
   $app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view = b.dataset.go; render(); window.scrollTo(0, 0); });
@@ -679,7 +882,8 @@ function renderShell(inner) {
     try { await setFollow(viewUser.uid, want); viewFollowing = want; viewFollowers += want ? 1 : -1; render(); }
     catch (e) { toast(errMsg(e)); fb.disabled = false; }
   };
-  const mb = document.getElementById("msgBtn"); if (mb) mb.onclick = () => toast("Messages are coming in the next step");
+  bindActions($app);
+  const mb = document.getElementById("msgBtn"); if (mb) mb.onclick = () => openChat(viewUser.uid, "user");
   const m = document.getElementById("menuBtn"); if (m) m.onclick = openMenu;
 }
 
@@ -767,8 +971,10 @@ function renderPost() {
     <div class="row" style="gap:10px;margin:0 4px 12px"><div class="fav">${(() => { const au = mine ? me : profileCache[p.uid]; return au?.photo ? `<img src="${au.photo}" alt="">` : esc((p.username || "?").charAt(0).toUpperCase()); })()}</div>
       <div style="font-size:14px"><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></div></div>
     ${p.mediaType === "video" ? `<video class="pmedia" src="${p.mediaUrl}" controls playsinline preload="metadata"></video>` : `<img class="pmedia" src="${bigUrl(p)}" alt="Post by ${esc(p.username)}">`}
-    ${p.caption ? `<p style="font-size:15px;line-height:22px;margin:14px 4px;white-space:pre-wrap"><b>${esc(p.username)}</b> ${esc(p.caption)}</p>` : ""}
+    ${actionsHTML(p)}
+    ${p.caption ? `<p style="font-size:15px;line-height:22px;margin:6px 4px 14px;white-space:pre-wrap"><b>${esc(p.username)}</b> ${esc(p.caption)}</p>` : ""}
   </div>`;
+  bindActions($app);
   document.getElementById("back").onclick = () => { view = postBack || "profile"; render(); };
   const d = document.getElementById("del");
   if (d) d.onclick = async () => {
@@ -776,6 +982,134 @@ function renderPost() {
     d.disabled = true;
     try { await deletePost(p); toast("Post deleted"); if (viewPosts) viewPosts = viewPosts.filter(x => x.id !== p.id); view = "profile"; render(); } catch (e) { toast(errMsg(e)); d.disabled = false; }
   };
+}
+
+function renderChats() {
+  const rows = chats.map(c => {
+    const u = profileCache[otherOf(c)], un = isUnread(c);
+    return `<button class="crow" data-chat="${otherOf(c)}">
+      <span class="fav" style="width:52px;height:52px;border-radius:18px;font-size:22px">${u?.photo ? `<img src="${u.photo}" alt="">` : esc((u?.name || "?").charAt(0).toUpperCase())}</span>
+      <span style="flex:1;min-width:0;font-size:15px"><b>${esc(u?.name || "…")}</b><br><span class="muted" style="font-size:13px;${un ? "font-weight:700;color:#111" : ""};display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.lastSenderUid === me.uid ? "You: " : ""}${esc(c.lastText || "")}</span></span>
+      <span style="text-align:right;font-size:12px" class="muted">${fmtTime(c.updatedAt)}${un ? `<br><span class="dot" style="display:inline-block;margin-top:6px" aria-label="Unread"></span>` : ""}</span></button>`;
+  }).join("");
+  renderShell(`<div class="top"><div class="title" style="font-size:24px">Messages</div></div>` +
+    (rows || `<div class="card center"><div class="title">No chats yet</div><p class="muted" style="font-size:14px;line-height:21px">Search for someone, open their profile and tap Message.</p><button class="btn primary" data-go="search">Find people</button></div>`));
+  $app.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => openChat(b.dataset.chat, "chats"));
+}
+
+function renderChat() {
+  stopThread();
+  const uid = curChat.uid, cid = curChat.cid;
+  const u0 = profileCache[uid];
+  $app.innerHTML = `
+  <div class="chathead">
+    <button class="iconbtn" id="cBack" aria-label="Back">${ic(P.back)}</button>
+    <button class="fav" id="cWho" style="width:44px;height:44px;border-radius:16px" aria-label="Open profile">${u0?.photo ? `<img src="${u0.photo}" alt="">` : esc((u0?.name || "?").charAt(0).toUpperCase())}</button>
+    <div style="flex:1;min-width:0;font-size:16px"><b>${esc(u0?.name || "Chat")}</b><br><span id="cPres" style="font-size:12px;color:var(--green)"></span></div>
+  </div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="mbar" id="mForm">
+    <div id="rbar"></div>
+    <div class="row2">
+      <label class="iconbtn" for="mFile" style="background:none;cursor:pointer" aria-label="Send photo">${ic(P.image)}</label>
+      <input id="mFile" type="file" accept="image/*" hidden>
+      <input type="text" id="mIn" placeholder="Message…" aria-label="Message" maxlength="4000" autocomplete="off">
+      <button class="iconbtn" id="mSend" aria-label="Send" style="background:var(--blue);border-radius:22px">${ic(P.send, 22, "#ffffff")}</button>
+    </div>
+  </form>`;
+  const $ = id => document.getElementById(id);
+  let list = [];
+  $("cBack").onclick = () => { stopThread(); replyTo = null; view = chatBack === "user" ? "user" : "chats"; render(); };
+  $("cWho").onclick = () => { stopThread(); openUser(uid); };
+
+  const drawReply = () => {
+    $("rbar").innerHTML = replyTo ? `<div class="rbar"><span><b>Replying to ${replyTo.senderUid === me.uid ? "yourself" : esc(profileCache[uid]?.name || "")}</b><br><span class="muted">${esc(replyTo.type === "image" ? "Photo" : replyTo.text.slice(0, 60))}</span></span><button class="iconbtn" id="rX" aria-label="Cancel reply" style="width:36px;height:36px;border-radius:12px">${ic(P.x, 18)}</button></div>` : "";
+    const x = $("rX"); if (x) x.onclick = () => { replyTo = null; drawReply(); };
+  };
+  const draw = () => {
+    const box = $("msgs"); if (!box) return;
+    const lastMine = [...list].reverse().find(m => m.senderUid === me.uid);
+    box.innerHTML = list.map(m => {
+      const mine = m.senderUid === me.uid;
+      const q = m.replyTo ? `<div class="q"><b>${m.replyTo.senderUid === me.uid ? "You" : esc(profileCache[m.replyTo.senderUid]?.name || "")}</b><br>${esc(m.replyTo.text)}</div>` : "";
+      const body = m.type === "image" ? `<img src="${m.mediaData}" alt="Photo" data-img="${m.id}">` : esc(m.text);
+      return `<div class="bub ${mine ? "mine" : "theirs"}" data-mid="${m.id}" tabindex="0" role="button" aria-label="Message options">${q}${body}<div class="meta">${fmtTime(m.createdAt)}${m.edited ? " · edited" : ""}</div></div>` +
+        (lastMine && m.id === lastMine.id && (m.seenBy || []).includes(uid) ? `<div class="seen">Seen</div>` : "");
+    }).join("");
+    window.scrollTo(0, document.body.scrollHeight);
+  };
+
+  unsubPres = onSnapshot(doc(db, "userPresence", uid), s => { const el = $("cPres"); if (el) el.textContent = s.exists() ? presenceText(s.data({ serverTimestamps: "estimate" })) : ""; }, () => {});
+  unsubMsgs = onSnapshot(query(collection(db, "conversations", cid, "messages"), orderBy("createdAt", "desc"), limit(60)), snap => {
+    list = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).reverse();
+    draw();
+    const unseen = snap.docs.filter(d => { const x = d.data(); return x.senderUid !== me.uid && !(x.seenBy || []).includes(me.uid); });
+    if (unseen.length) {
+      const b = writeBatch(db);
+      unseen.slice(0, 400).forEach(d => b.update(d.ref, { seenBy: arrayUnion(me.uid), deliveredTo: arrayUnion(me.uid) }));
+      b.commit().catch(() => {});
+    }
+    if (snap.docs.length && snap.docs[0].data().senderUid !== me.uid) {
+      updateDocRead();
+    }
+  }, e => toast(errMsg(e)));
+  const updateDocRead = () => { const b = writeBatch(db); b.update(doc(db, "conversations", cid), { ["readAt." + me.uid]: serverTimestamp() }); b.commit().catch(() => {}); };
+
+  // opening the chat marks it read (only if the chat exists already)
+  if (chats.some(c => c.id === cid)) updateDocRead();
+
+  $("mForm").onsubmit = async e => {
+    e.preventDefault();
+    const inp = $("mIn"), text = inp.value.trim(); if (!text) return;
+    inp.value = ""; $("mSend").disabled = true;
+    try { await sendMessage({ text }); replyTo = null; drawReply(); } catch (x) { inp.value = text; toast(errMsg(x)); }
+    $("mSend").disabled = false; inp.focus();
+  };
+  $("mFile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { toast("Sending photo…"); await sendMessage({ type: "image", mediaData: await photoToData(f) }); replyTo = null; drawReply(); }
+    catch (x) { toast(errMsg(x)); }
+  };
+  $("msgs").onclick = e => {
+    const img = e.target.closest("[data-img]");
+    const bub = e.target.closest("[data-mid]"); if (!bub) return;
+    const m = list.find(x => x.id === bub.dataset.mid); if (!m) return;
+    if (img) return viewPhoto(m);
+    openMsgSheet(m);
+  };
+  function openMsgSheet(m) {
+    const mine = m.senderUid === me.uid, btn = (id, p, l, c = "#111111", bg = "") => `<button class="obtn" id="${id}" style="min-width:72px"><span style="${bg ? "background:" + bg : ""}">${ic(p, 28, c)}</span><div style="color:${c}">${l}</div></button>`;
+    const { o, close } = sheet(`<div style="display:flex;justify-content:space-around;padding:8px 8px 4px">
+      ${btn("oReply", P.reply, "Reply")}
+      ${m.type === "text" ? btn("oCopy", P.copy, "Copy") : ""}
+      ${mine && m.type === "text" ? btn("oEdit", P.edit, "Edit") : ""}
+      ${mine ? btn("oDel", P.trash, "Delete", "#c5221f", "#fce8e6") : ""}</div>`);
+    const g = id => o.querySelector("#" + id);
+    g("oReply").onclick = () => { close(); replyTo = { id: m.id, senderUid: m.senderUid, type: m.type, text: m.text || "" }; drawReply(); $("mIn").focus(); };
+    if (g("oCopy")) g("oCopy").onclick = async () => { close(); try { await navigator.clipboard.writeText(m.text); toast("Copied"); } catch { toast("Couldn’t copy"); } };
+    if (g("oDel")) g("oDel").onclick = async () => {
+      close(); if (!confirm("Delete this message?")) return;
+      try { const b = writeBatch(db); b.delete(doc(db, "conversations", cid, "messages", m.id)); await b.commit(); } catch (x) { toast(errMsg(x)); }
+    };
+    if (g("oEdit")) g("oEdit").onclick = () => { close(); editMsg(m); };
+  }
+  function editMsg(m) {
+    const { o, close } = sheet(`<div style="padding:4px 20px 8px"><div style="font-weight:700;font-size:17px;margin-bottom:12px">Edit message</div>
+      <textarea id="eTxt" maxlength="4000" rows="3" aria-label="Edit message" style="width:100%;border-radius:18px;border:2px solid var(--blue);padding:12px 16px;font-size:16px;resize:none"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px"><button class="btn soft" id="eNo">Cancel</button><button class="btn primary" id="eYes">Save</button></div></div>`);
+    const t = o.querySelector("#eTxt"); t.value = m.text; t.focus();
+    o.querySelector("#eNo").onclick = close;
+    o.querySelector("#eYes").onclick = async () => {
+      const text = t.value.trim(); if (!text) return;
+      try { const b = writeBatch(db); b.update(doc(db, "conversations", cid, "messages", m.id), { text, edited: true, editedAt: serverTimestamp() }); await b.commit(); close(); }
+      catch (x) { toast(errMsg(x)); }
+    };
+  }
+  function viewPhoto(m) {
+    const { o, close } = sheet(`<div style="padding:0 16px"><img src="${m.mediaData}" alt="Photo" style="width:100%;border-radius:20px;display:block;max-height:60vh;object-fit:contain;background:#000">
+      <div style="display:flex;gap:10px;margin-top:12px"><button class="btn soft" id="pClose">Close</button><a class="btn primary" download="zoc-photo.jpg" href="${m.mediaData}" style="text-decoration:none">Download</a></div></div>`);
+    o.querySelector("#pClose").onclick = close;
+  }
 }
 
 function renderEdit() {
