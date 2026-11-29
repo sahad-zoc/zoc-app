@@ -56,8 +56,8 @@ button{cursor:pointer;border:0;background:none}
 
 /* cards */
 .card{margin:12px 16px;border-radius:28px;background:var(--card);padding:24px}
-.avatar{width:104px;height:104px;border-radius:34px;background:var(--avatar);color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto 12px;position:relative}
-.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 6px 20px #0002;background:var(--avatar);color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto 12px;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .stats{display:flex;justify-content:space-around;margin-top:16px;font-size:12px;color:var(--muted)}
 .stats b{display:block;font-size:18px;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 16px}
@@ -68,8 +68,8 @@ button{cursor:pointer;border:0;background:none}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));width:calc(100% - 48px);max-width:432px;height:64px;border-radius:32px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 20px #00000026;display:flex;justify-content:space-around;align-items:center}
 .nav button{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .nav .plus{background:var(--blue)}
-.mini{width:26px;height:26px;border-radius:9px;background:var(--avatar);overflow:hidden;display:block}
-.mini img{width:100%;height:100%;object-fit:cover}
+.mini{width:28px;height:28px;border-radius:50%;background:var(--avatar);overflow:hidden;display:block}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* sheet */
 .overlay{position:fixed;inset:0;background:#00000073;display:flex;align-items:flex-end;justify-content:center;z-index:20}
@@ -84,8 +84,8 @@ button{cursor:pointer;border:0;background:none}
 /* saved accounts */
 .accrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .acc{flex:1;min-height:72px;border-radius:24px;background:var(--card);display:flex;align-items:center;gap:14px;padding:10px 14px;text-align:left}
-.acc .av{width:52px;height:52px;border-radius:18px;background:var(--avatar);color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
-.acc .av img{width:100%;height:100%;object-fit:cover}
+.acc .av{width:52px;height:52px;border-radius:50%;background:var(--avatar);color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.acc .av img{width:100%;height:100%;object-fit:cover;display:block}
 .acc b{display:block;font-size:16px}
 .acc span.u{font-size:13px;color:var(--muted)}
 .notice{background:#e8f0fe;color:#174ea6;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:16px}
@@ -102,8 +102,10 @@ button{cursor:pointer;border:0;background:none}
 .act{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px 0 4px;font-size:14px;font-weight:700;border-radius:16px}
 .fcard{margin:12px 16px;border-radius:28px;background:var(--card);padding:12px}
 .fhead{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;width:100%;text-align:left;font-size:14px}
-.fav{width:38px;height:38px;border-radius:14px;background:var(--avatar);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
-.fav img{width:100%;height:100%;object-fit:cover}
+.fav{width:38px;height:38px;border-radius:50%;padding:0;border:0;background:var(--avatar);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.fav img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avc{width:48px;height:48px;border-radius:50%;background:var(--avatar);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.avc img{width:100%;height:100%;object-fit:cover;display:block}
 .fmedia{width:100%;border-radius:20px;display:block;max-height:75vh;object-fit:cover;background:#000}
 .rescard{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:12px;border-radius:22px;background:var(--card);width:calc(100% - 32px);text-align:left}
 .chathead{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:10px;padding:14px 12px;border-bottom:1px solid var(--soft)}
@@ -245,7 +247,7 @@ const ERR = {
   "auth/wrong-password": "Wrong username or password.",
   "auth/too-many-requests": "Too many attempts. Try again in a few minutes.",
   "auth/network-request-failed": "No internet connection.",
-  "permission-denied": "Not allowed. Log out, log in again and retry."
+  "permission-denied": "The database rules blocked this. Publish the latest Firebase rules, then try again."
 };
 const errMsg = e => ERR[e.code] || e.message || "Something went wrong. Try again.";
 const USER_RE = /^[a-z0-9_.]{3,20}$/;
@@ -841,7 +843,7 @@ function renderSearch() {
     const r = document.getElementById("sRes");
     if (sres === null) r.innerHTML = `<p class="center muted" style="font-size:13px;padding:0 24px">Find people by their username.</p>`;
     else if (sres === "none") r.innerHTML = `<p class="center muted" style="font-size:14px;padding:0 24px">No account with that username.</p>`;
-    else r.innerHTML = `<button class="rescard" data-user="${sres.uid}"><span class="fav" style="width:52px;height:52px;border-radius:18px;font-size:22px">${sres.photo ? `<img src="${sres.photo}" alt="">` : esc((sres.name || "?").charAt(0).toUpperCase())}</span><span style="font-size:15px"><b>${esc(sres.name)}</b><br><span class="muted" style="font-size:13px">@${esc(sres.username)}${sres.uid === me.uid ? " · you" : ""}</span></span></button>`;
+    else r.innerHTML = `<button class="rescard" data-user="${sres.uid}"><span class="fav" style="width:52px;height:52px;border-radius:50%;font-size:22px">${sres.photo ? `<img src="${sres.photo}" alt="">` : esc((sres.name || "?").charAt(0).toUpperCase())}</span><span style="font-size:15px"><b>${esc(sres.name)}</b><br><span class="muted" style="font-size:13px">@${esc(sres.username)}${sres.uid === me.uid ? " · you" : ""}</span></span></button>`;
     r.querySelectorAll("[data-user]").forEach(b => b.onclick = () => openUser(b.dataset.user));
   };
   showRes();
@@ -907,7 +909,7 @@ function openMenu() {
 function openSwitch() {
   const { o, close } = sheet(`
     ${accounts.map(a => `<button class="srow" data-slot="${a.slot}">
-        <span class="ic" style="overflow:hidden;background:var(--avatar);color:#fff">${accAvatar(a)}</span>
+        <span class="avc">${accAvatar(a)}</span>
         <span>${esc(a.name)}<br><span class="muted" style="font-size:13px;font-weight:400">@${esc(a.username)}</span></span>
         ${a.slot === activeSlot ? `<span class="tick">${ic(P.check, 24, "#1a73e8", "Current account")}</span>` : ""}
       </button>`).join("")}
@@ -988,7 +990,7 @@ function renderChats() {
   const rows = chats.map(c => {
     const u = profileCache[otherOf(c)], un = isUnread(c);
     return `<button class="crow" data-chat="${otherOf(c)}">
-      <span class="fav" style="width:52px;height:52px;border-radius:18px;font-size:22px">${u?.photo ? `<img src="${u.photo}" alt="">` : esc((u?.name || "?").charAt(0).toUpperCase())}</span>
+      <span class="fav" style="width:52px;height:52px;border-radius:50%;font-size:22px">${u?.photo ? `<img src="${u.photo}" alt="">` : esc((u?.name || "?").charAt(0).toUpperCase())}</span>
       <span style="flex:1;min-width:0;font-size:15px"><b>${esc(u?.name || "…")}</b><br><span class="muted" style="font-size:13px;${un ? "font-weight:700;color:#111" : ""};display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.lastSenderUid === me.uid ? "You: " : ""}${esc(c.lastText || "")}</span></span>
       <span style="text-align:right;font-size:12px" class="muted">${fmtTime(c.updatedAt)}${un ? `<br><span class="dot" style="display:inline-block;margin-top:6px" aria-label="Unread"></span>` : ""}</span></button>`;
   }).join("");
@@ -1004,7 +1006,7 @@ function renderChat() {
   $app.innerHTML = `
   <div class="chathead">
     <button class="iconbtn" id="cBack" aria-label="Back">${ic(P.back)}</button>
-    <button class="fav" id="cWho" style="width:44px;height:44px;border-radius:16px" aria-label="Open profile">${u0?.photo ? `<img src="${u0.photo}" alt="">` : esc((u0?.name || "?").charAt(0).toUpperCase())}</button>
+    <button class="fav" id="cWho" style="width:44px;height:44px;border-radius:50%" aria-label="Open profile">${u0?.photo ? `<img src="${u0.photo}" alt="">` : esc((u0?.name || "?").charAt(0).toUpperCase())}</button>
     <div style="flex:1;min-width:0;font-size:16px"><b>${esc(u0?.name || "Chat")}</b><br><span id="cPres" style="font-size:12px;color:var(--green)"></span></div>
   </div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -1121,8 +1123,8 @@ function renderEdit() {
     <button class="iconbtn" id="save" aria-label="Save changes">${ic(P.check, 26, "#1a73e8")}</button>
   </div>
   <div class="center" style="margin:8px 0 20px">
-    <div class="avatar" id="av" style="overflow:visible"><span id="avIn" style="width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;align-items:center;justify-content:center">${avatarHTML(ed)}</span>
-      <label for="file" style="position:absolute;right:-6px;bottom:-6px;width:40px;height:40px;border-radius:14px;background:#1a73e8;border:3px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer">${ic(P.cam, 20, "#ffffff", "Change photo")}</label>
+    <div class="avatar" id="av" style="overflow:visible"><span id="avIn" style="width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center">${avatarHTML(ed)}</span>
+      <label for="file" style="position:absolute;right:-6px;bottom:-6px;width:40px;height:40px;border-radius:50%;background:#1a73e8;border:3px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer">${ic(P.cam, 20, "#ffffff", "Change photo")}</label>
     </div>
     <label for="file" style="color:#1a73e8;font-weight:700;font-size:14px;cursor:pointer">Change photo</label>
     <input id="file" type="file" accept="image/*" hidden>
