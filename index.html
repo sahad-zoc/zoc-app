@@ -7,6 +7,8 @@
 <title>Zoc</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{
   --bg:#ffffff; --card:#f7f7f7; --soft:#efefef; --line:#dbdbdb;
@@ -41,7 +43,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* auth */
 .auth{padding:56px 28px 40px}
-.logo-big{width:96px;height:96px;border-radius:28px;display:block;margin:0 auto 14px;box-shadow:0 6px 30px #00000033}
+.logo-big{width:112px;height:112px;border-radius:32%;display:block;margin:0 auto 16px;box-shadow:0 0 0 2px #7c3aed22,0 14px 44px #7c3aed66,0 0 70px #c026d333;object-fit:cover}
 .auth h1{font-size:30px;margin:0;text-align:center}
 .auth .sub{text-align:center;margin:6px 0 28px;font-size:14px}
 .tabs{display:flex;background:var(--soft);border-radius:22px;padding:4px;margin-bottom:20px}
@@ -51,7 +53,7 @@ button{cursor:pointer;border:0;background:none}
 /* top bar */
 .top{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 8px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:24px}
-.brand img{width:38px;height:38px;border-radius:11px}
+.brand img{width:38px;height:38px;border-radius:32%;box-shadow:0 4px 14px #7c3aed55}
 .title{font-weight:700;font-size:18px}
 
 /* cards */
@@ -127,6 +129,30 @@ button{cursor:pointer;border:0;background:none}
 .nav button{position:relative}
 .obtn{text-align:center;font-size:12px}
 .obtn span{width:64px;height:64px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 36%,#3a0d78 0%,#14062c 55%,#0b0416 100%);transition:opacity .5s ease,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.sp-logo{width:132px;height:132px;border-radius:32%;overflow:hidden;box-shadow:0 0 0 2px #ffffff22,0 18px 60px #8b2cf5aa,0 0 100px #c026d355;animation:spIn .8s cubic-bezier(.2,.8,.2,1) both,spGlow 2.6s ease-in-out .8s infinite}
+.sp-logo img{width:100%;height:100%;display:block;object-fit:cover}
+.sp-name{color:#fff;font:700 26px Arial,sans-serif;letter-spacing:.4em;text-indent:.4em;animation:spUp .8s .3s both}
+@keyframes spIn{from{transform:scale(.72);opacity:0}to{transform:none;opacity:1}}
+@keyframes spUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:.95}}
+@keyframes spGlow{50%{box-shadow:0 0 0 2px #ffffff33,0 22px 80px #a855f7cc,0 0 130px #d946ef66}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash{transition:none}}
+.avatar,.avs,.fav{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.avatar img,.avs img,.fav img{-webkit-user-drag:none;pointer-events:none}
+.vwrap{position:relative;background:#000;border-radius:20px;overflow:hidden;line-height:0}
+.vwrap video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;max-height:80vh;background:#000}
+.vbtn{position:absolute;width:40px;height:40px;border-radius:50%;background:#000a;display:flex;align-items:center;justify-content:center}
+.vmute{right:10px;bottom:10px}.vfull{right:10px;top:10px}
+.pmark{position:absolute;left:50%;top:50%;margin:-32px 0 0 -32px;width:64px;height:64px;border-radius:50%;background:#0008;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sreply{display:flex;gap:8px;width:100%;padding:0 4px;align-items:center}
+.sreply input{flex:1;min-height:48px;border-radius:24px;border:1px solid #ffffffaa;background:#00000066;color:#fff;padding:0 18px;font-size:15px}
+.sreply input::placeholder{color:#ffffffcc}
+.sreply input:focus{outline:2px solid #fff}
+.avview{position:fixed;inset:0;background:#000e;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff}
+.avview .big{width:min(80vw,340px);height:min(80vw,340px);border-radius:50%;overflow:hidden;background:var(--avatar);display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:700;box-shadow:0 10px 60px #7c3aed66}
+.avview .big img{width:100%;height:100%;object-fit:cover}
 .overlay{z-index:60!important}
 #toast{z-index:70!important}
 .bellwrap{position:relative}
@@ -184,6 +210,8 @@ button{cursor:pointer;border:0;background:none}
 <body>
 <div id="app"><div class="loading">Loading…</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="splash" role="presentation"><div class="sp-logo"><img src="logo.png" alt=""></div><div class="sp-name">ZOC</div></div>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("hide")},9000)</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -283,6 +311,13 @@ const P = {
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  play: '<path d="M8 5v14l11-7z"/>',
+  volOn: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>',
+  volOff: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18M10.6 6.1A10 10 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.8C3.7 8.6 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 004.2 4.2"/>'
 };
@@ -521,10 +556,11 @@ function photoToData(file, max = 720) {
     img.src = url;
   });
 }
-async function sendMessage({ type = "text", text = "", mediaData = "" }) {
-  const cid = curChat.cid, other = curChat.uid;
+async function sendMessage({ type = "text", text = "", mediaData = "", to = null, storyRef = null }) {
+  const other = to || curChat.uid, cid = convId(me.uid, other);
   const msg = { senderUid: me.uid, type, text, mediaData, createdAt: serverTimestamp(), deliveredTo: [], seenBy: [] };
-  if (replyTo) msg.replyTo = { id: replyTo.id, senderUid: replyTo.senderUid, type: replyTo.type, text: (replyTo.type === "image" ? "Photo" : replyTo.text).slice(0, 80) };
+  if (storyRef) msg.storyRef = storyRef;
+  if (!to && replyTo) msg.replyTo = { id: replyTo.id, senderUid: replyTo.senderUid, type: replyTo.type, text: (replyTo.type === "image" ? "Photo" : replyTo.text).slice(0, 80) };
   const cref = doc(db, "conversations", cid);
   const b1 = writeBatch(db);
   b1.set(cref, { members: [me.uid, other].sort(), lastText: (type === "image" ? "Photo" : text).slice(0, 80), lastSenderUid: me.uid, updatedAt: serverTimestamp() }, { merge: true });
@@ -532,6 +568,115 @@ async function sendMessage({ type = "text", text = "", mediaData = "" }) {
   const b2 = writeBatch(db);
   b2.set(doc(collection(db, "conversations", cid, "messages")), msg);
   await b2.commit();
+}
+
+/* ---------- video playback, share, download ---------- */
+let soundOn = lsGet("zoc.sound") === "1", vio = null;
+function applySound() {
+  document.querySelectorAll("video[data-autoplay]").forEach(v => { v.muted = !soundOn; });
+  document.querySelectorAll("[data-mute]").forEach(b => {
+    b.innerHTML = ic(soundOn ? P.volOn : P.volOff, 20, "#ffffff");
+    b.setAttribute("aria-label", soundOn ? "Mute" : "Unmute"); b.setAttribute("aria-pressed", String(soundOn));
+  });
+}
+function tryPlay(v) {
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { if (!v.muted) { v.muted = true; soundOn = false; applySound(); const q = v.play(); if (q && q.catch) q.catch(() => {}); } });
+}
+function vidHTML(p) {
+  return `<div class="vwrap" data-vwrap>
+    <video src="${p.mediaUrl}" poster="${thumbUrl(p)}" playsinline loop muted preload="metadata" data-autoplay aria-label="Video by ${esc(p.username)}"></video>
+    <span class="pmark" hidden>${ic(P.play, 30, "#ffffff")}</span>
+    <button class="vbtn vmute" data-mute aria-label="Unmute" aria-pressed="false">${ic(P.volOff, 20, "#ffffff")}</button>
+    <button class="vbtn vfull" data-full aria-label="Full screen">${ic(P.full, 20, "#ffffff")}</button></div>`;
+}
+function bindVideos(root) {
+  if (vio) { vio.disconnect(); vio = null; }
+  const vids = root.querySelectorAll("video[data-autoplay]");
+  if (typeof IntersectionObserver !== "undefined") {
+    vio = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) { if (!v._userPaused) tryPlay(v); }
+      else { v.pause(); v._userPaused = false; }
+    }), { threshold: [0, 0.6, 1] });
+  }
+  vids.forEach(v => {
+    v.muted = !soundOn; if (vio) vio.observe(v);
+    const w = v.closest("[data-vwrap]"), mark = w.querySelector(".pmark");
+    w.onclick = e => {
+      if (e.target.closest("[data-mute],[data-full]")) return;
+      if (v.paused) { v._userPaused = false; tryPlay(v); } else { v._userPaused = true; v.pause(); }
+    };
+    v.onplay = () => { mark.hidden = true; };
+    v.onpause = () => { mark.hidden = !v._userPaused; };
+  });
+  root.querySelectorAll("[data-mute]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); soundOn = !soundOn; lsSet("zoc.sound", soundOn ? "1" : "0"); applySound();
+    const v = b.closest("[data-vwrap]").querySelector("video"); if (v && v.paused && !v._userPaused) tryPlay(v);
+  });
+  root.querySelectorAll("[data-full]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); const v = b.closest("[data-vwrap]").querySelector("video");
+    const f = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen; if (f) f.call(v);
+  });
+  applySound();
+}
+const siteUrl = () => location.origin + location.pathname;
+async function shareLink(url, text) {
+  try { if (navigator.share) { await navigator.share({ title: "Zoc", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { window.prompt("Copy this link", url); }
+}
+const sharePost = p => shareLink(siteUrl() + "?post=" + p.id, p.caption ? p.caption.slice(0, 80) : "Take a look at this post on Zoc");
+const shareProfile = u => shareLink(siteUrl() + "?u=" + encodeURIComponent(u.username), (u.name || u.username) + " (@" + u.username + ") on Zoc");
+function downloadPost(p) {
+  const url = p.mediaUrl.replace("/upload/", "/upload/fl_attachment:zoc-" + String(p.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 10) + "/");
+  const a = document.createElement("a"); a.href = url; a.download = ""; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  toast(p.mediaType === "video" ? "Downloading video…" : "Downloading photo…");
+}
+function openPostMenu(p) {
+  const mine = p.uid === me.uid;
+  const btn = (id, ico, l, c = "#111111", bg = "") => `<button class="obtn" id="${id}" style="min-width:76px"><span style="${bg ? "background:" + bg : ""}">${ic(ico, 28, c)}</span><div style="color:${c}">${l}</div></button>`;
+  const { o, close } = sheet(`<div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;padding:8px 8px 4px">
+    ${btn("mShare", P.send, "Share")}${btn("mDl", P.download, p.mediaType === "video" ? "Save video" : "Save photo")}${btn("mLink", P.link, "Copy link")}
+    ${mine ? btn("mDel", P.trash, "Delete", "#c5221f", "#fce8e6") : ""}</div>`);
+  const g = id => o.querySelector("#" + id);
+  g("mShare").onclick = () => { close(); sharePost(p); };
+  g("mDl").onclick = () => { close(); downloadPost(p); };
+  g("mLink").onclick = async () => { close(); try { await navigator.clipboard.writeText(siteUrl() + "?post=" + p.id); toast("Link copied"); } catch { window.prompt("Copy this link", siteUrl() + "?post=" + p.id); } };
+  if (mine) g("mDel").onclick = async () => {
+    close(); if (!confirm("Delete this post?")) return;
+    try { await deletePost(p); toast("Post deleted"); if (viewPosts) viewPosts = viewPosts.filter(x => x.id !== p.id); if (view === "post") view = postBack === "home" ? "home" : "profile"; render(); }
+    catch (e) { toast(errMsg(e)); }
+  };
+}
+function viewAvatar(uid) {
+  if (document.querySelector(".avview")) return;
+  const u = uid === me.uid ? me : (viewUser && viewUser.uid === uid ? viewUser : profileCache[uid]); if (!u) return;
+  const o = document.createElement("div"); o.className = "avview"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Profile photo");
+  o.innerHTML = `<div class="big">${u.photo ? `<img src="${u.photo}" alt="Profile photo of ${esc(u.name)}">` : esc((u.name || "?").charAt(0).toUpperCase())}</div>
+    <div style="text-align:center"><b style="font-size:20px">${esc(u.name)}</b><br><span style="opacity:.8">@${esc(u.username)}</span></div>
+    <button class="btn" style="width:auto;background:#ffffff2e;color:#fff;min-width:140px">Close</button>`;
+  document.body.appendChild(o); o.onclick = () => o.remove();
+}
+function bindAvatars(root) {
+  root.querySelectorAll("[data-avatar]").forEach(el => {
+    let tm = null; const start = () => { clearTimeout(tm); tm = setTimeout(() => viewAvatar(el.dataset.avatar), 450); }, stop = () => clearTimeout(tm);
+    el.addEventListener("touchstart", start, { passive: true }); el.addEventListener("touchend", stop); el.addEventListener("touchmove", stop); el.addEventListener("touchcancel", stop);
+    el.addEventListener("mousedown", start); el.addEventListener("mouseup", stop); el.addEventListener("mouseleave", stop);
+    el.addEventListener("contextmenu", e => { e.preventDefault(); stop(); viewAvatar(el.dataset.avatar); });
+  });
+}
+let pendingLink = (() => { try { const q = new URLSearchParams(location.search); if (q.get("post")) return { post: q.get("post") }; if (q.get("u")) return { u: q.get("u") }; } catch {} return null; })();
+async function handleLink(l) {
+  try { history.replaceState(null, "", location.pathname); } catch {}
+  try {
+    if (l.post) await openPostById(l.post, "home");
+    else if (l.u) { const r = await searchUser(l.u); if (r && r !== "none") await openUser(r.uid); else toast("Account not found."); }
+  } catch (e) { toast(errMsg(e)); }
+}
+function hideSplash() {
+  const s = document.getElementById("splash"); if (!s) return;
+  const wait = Math.max(0, 1100 - performance.now());
+  setTimeout(() => { s.classList.add("hide"); setTimeout(() => s.remove(), 700); }, wait);
 }
 
 /* ---------- notifications ---------- */
@@ -564,11 +709,11 @@ async function openNotifs() {
   } catch {}
   notifPrepared = true; if (view === "notifs") render();
 }
-async function openPostById(id) {
+async function openPostById(id, back = "notifs") {
   try {
     const s = await getDoc(doc(db, "posts", id));
     if (!s.exists()) { toast("This post was deleted."); return; }
-    curPost = { id, ...s.data() }; postBack = "notifs"; view = "post"; render(); window.scrollTo(0, 0);
+    curPost = { id, ...s.data() }; postBack = back; view = "post"; render(); window.scrollTo(0, 0);
   } catch (e) { toast(errMsg(e)); }
 }
 function notifRow(n) {
@@ -681,15 +826,29 @@ function openStories(groups, start = 0) {
     if (isStory && !own && markSeen(it.id)) { const b = writeBatch(db); b.set(doc(db, "stories", it.id, "views", me.uid), { uid: me.uid, createdAt: serverTimestamp() }); b.commit().catch(() => {}); }
     o.innerHTML = `
       <div class="bars">${g.items.map((_, k) => `<div class="bar"><i id="b${k}" style="width:${k < ii ? 100 : 0}%"></i></div>`).join("")}</div>
-      <div class="shead"><span class="fav" style="width:38px;height:38px">${u?.photo ? `<img src="${u.photo}" alt="">` : esc((g.title || "?").charAt(0).toUpperCase())}</span>
-        <div style="flex:1;min-width:0;font-size:14px"><b>${esc(g.title || g.username)}</b> <span style="opacity:.8">${isStory ? fmtAgo(it.createdAt) : ""}</span></div>
+      <div class="shead"><button id="sWho" aria-label="Open profile of ${esc(g.username || g.title)}" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;color:#fff;font-size:14px;min-height:44px"><span class="fav" style="width:38px;height:38px">${u?.photo ? `<img src="${u.photo}" alt="">` : esc((g.title || "?").charAt(0).toUpperCase())}</span>
+        <span style="min-width:0"><b>${esc(g.title || g.username)}</b> <span style="opacity:.8">${isStory ? fmtAgo(it.createdAt) : ""}</span></span></button>
         <button class="iconbtn" id="sx" aria-label="Close" style="background:#ffffff2e">${ic(P.x, 22, "#ffffff")}</button></div>
       <div class="smedia">${it.mediaType === "video" ? `<video src="${it.mediaUrl}" playsinline></video>` : `<img src="${bigUrl(it)}" alt="Story">`}
         <button class="tapl" id="tl" aria-label="Previous"></button><button class="tapr" id="tr" aria-label="Next"></button></div>
       <div class="sfoot">${own && isStory ? sb("sViews", P.eye, `<span id="vc">…</span> views`) + sb("sHl", P.star, "Highlight") + sb("sDel", P.trash, "Delete", "#ff8a80") :
-        own && g.kind === "hl" ? sb("hEdit", P.edit, "Edit highlight") : ""}</div>`;
+        own && g.kind === "hl" ? sb("hEdit", P.edit, "Edit highlight") :
+        (!own && isStory ? `<form id="sReply" class="sreply"><input id="sRin" maxlength="500" placeholder="Send message…" aria-label="Reply to story" autocomplete="off"><button class="iconbtn" aria-label="Send reply" style="background:#ffffff2e;border-radius:50%;width:48px;height:48px">${ic(P.send, 22, "#ffffff")}</button></form>` : "")}</div>`;
     const q = s => o.querySelector(s);
     q("#sx").onclick = close; q("#tl").onclick = prev; q("#tr").onclick = next;
+    q("#sWho").onclick = () => { close(); openUser(g.uid); };
+    if (!own && isStory) {
+      const inp = q("#sRin"); let sending = false;
+      inp.onfocus = () => stop();
+      inp.onblur = () => { if (!sending && !inp.value.trim()) setTimeout(() => { if (document.activeElement !== inp && o.isConnected) show(); }, 200); };
+      q("#sReply").onsubmit = async e => {
+        e.preventDefault(); const text = inp.value.trim(); if (!text) return;
+        sending = true; inp.disabled = true;
+        try { await sendMessage({ text, to: g.uid, storyRef: { thumb: thumbUrl(it), mediaType: it.mediaType } }); toast("Reply sent"); }
+        catch (x) { toast(errMsg(x)); }
+        sending = false; if (o.isConnected) show();
+      };
+    }
     const bar = q("#b" + ii);
     if (it.mediaType === "video") {
       const v = q("video");
@@ -931,11 +1090,14 @@ function actionsHTML(p) {
   const heart = ic(P.heart, 26, liked ? "#c5221f" : "#111111").replace('fill="none"', liked ? 'fill="#c5221f"' : 'fill="none"');
   return `<div class="acts" data-actions="${p.id}">
     <button class="act" data-like="${p.id}" aria-label="${liked ? "Unlike" : "Like"}" aria-pressed="${liked}">${heart}<span>${p.likesCount || 0}</span></button>
-    <button class="act" data-comment="${p.id}" aria-label="Comments">${ic(P.chat, 26)}<span>${p.commentsCount || 0}</span></button></div>`;
+    <button class="act" data-comment="${p.id}" aria-label="Comments">${ic(P.chat, 26)}<span>${p.commentsCount || 0}</span></button>
+    <button class="act" data-share="${p.id}" aria-label="Share post">${ic(P.send, 26)}</button></div>`;
 }
 function bindActions(root = document) {
   root.querySelectorAll("[data-like]").forEach(b => b.onclick = () => toggleLike(b.dataset.like));
   root.querySelectorAll("[data-comment]").forEach(b => b.onclick = () => openComments(b.dataset.comment));
+  root.querySelectorAll("[data-share]").forEach(b => b.onclick = () => { const p = findPost(b.dataset.share); if (p) sharePost(p); });
+  root.querySelectorAll("[data-pmenu]").forEach(b => b.onclick = () => { const p = findPost(b.dataset.pmenu); if (p) openPostMenu(p); });
 }
 function refreshActions(id) {
   const p = findPost(id); if (!p) return;
@@ -1122,6 +1284,7 @@ function cancelAdd() { if (prevSlot) use(prevSlot); view = "home"; render(); }
 function render() {
   if (!ready) return;
   if (!me || view === "auth") return renderAuth();
+  if (pendingLink) { const l = pendingLink; pendingLink = null; handleLink(l); }
   if (chatsUid !== me.uid) startChats();
   if (notifsUid !== me.uid) startNotifs();
   if (presUid !== me.uid) { presUid = me.uid; startPresence(); }
@@ -1224,10 +1387,11 @@ function feedCard(p) {
   const u = p.uid === me.uid ? me : profileCache[p.uid];
   const av = u?.photo ? `<img src="${u.photo}" alt="">` : esc((p.username || "?").charAt(0).toUpperCase());
   const media = p.mediaType === "video"
-    ? `<video class="fmedia" src="${p.mediaUrl}" poster="${thumbUrl(p)}" controls playsinline preload="none"></video>`
+    ? vidHTML(p)
     : `<img class="fmedia" src="${bigUrl(p)}" alt="Post by ${esc(p.username)}" loading="lazy">`;
   return `<article class="fcard">
-    <button class="fhead" data-user="${p.uid}"><span class="fav">${av}</span><span><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></span></button>
+    <div class="row"><button class="fhead" data-user="${p.uid}" style="flex:1;width:auto"><span class="fav">${av}</span><span><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></span></button>
+      <button class="iconbtn" data-pmenu="${p.id}" aria-label="More options" style="width:40px;height:40px;border-radius:50%;background:none;flex:none">${ic(P.more, 22)}</button></div>
     ${media}
     ${actionsHTML(p)}
     ${p.caption ? `<p style="font-size:15px;line-height:22px;margin:12px 4px 4px;white-space:pre-wrap"><b>${esc(p.username)}</b> ${esc(p.caption)}</p>` : ""}
@@ -1251,13 +1415,13 @@ function profileHTML() {
   <div class="top"><div class="title">@${esc(me.username)}</div>
     <button class="iconbtn" id="menuBtn" aria-label="Menu">${ic(P.menu, 24, "#111111")}</button></div>
   <div class="card center">
-    <div class="avatar">${avatarHTML(me)}</div>
+    <div class="avatar" data-avatar="${me.uid}">${avatarHTML(me)}</div>
     <div class="title" style="font-size:20px">${esc(me.name)}</div>
     <div class="muted" style="font-size:13px;margin:4px 0">@${esc(me.username)}</div>
     <div style="font-size:14px;line-height:21px;margin-top:8px;white-space:pre-wrap">${me.bio ? esc(me.bio) : '<span class="muted">No bio yet</span>'}</div>
     <div class="stats"><div><b>${me.postsCount || 0}</b>Posts</div><div><b>${followersUid === me.uid ? myFollowers : "–"}</b>Followers</div></div>
   </div>
-  <div style="padding:0 16px"><button class="btn primary" data-go="edit">Edit profile</button></div>
+  <div class="row" style="gap:10px;padding:0 16px"><button class="btn primary" data-go="edit">Edit profile</button><button class="btn soft" id="shareProf">Share profile</button></div>
   ${hlRowHTML(me.uid, true)}
   ${gridHTML()}`;
 }
@@ -1270,7 +1434,7 @@ function userHTML() {
   return `
   <div class="top">${back}<div class="title">@${esc(u.username)}</div><span style="width:44px"></span></div>
   <div class="card center">
-    <div class="avatar">${avatarHTML(u)}</div>
+    <div class="avatar" data-avatar="${u.uid}">${avatarHTML(u)}</div>
     <div class="title" style="font-size:20px">${esc(u.name)}</div>
     <div class="muted" style="font-size:13px;margin:4px 0">@${esc(u.username)}</div>
     <div style="font-size:14px;line-height:21px;margin-top:8px;white-space:pre-wrap">${u.bio ? esc(u.bio) : ""}</div>
@@ -1279,6 +1443,7 @@ function userHTML() {
   <div class="row" style="gap:10px;padding:0 16px">
     <button class="btn ${viewFollowing ? "soft" : "primary"}" id="followBtn">${viewFollowing ? "Following" : "Follow"}</button>
     <button class="btn soft" id="msgBtn">Message</button>
+    <button class="btn soft" id="shareProf" aria-label="Share profile" style="flex:none;width:56px;padding:0">${ic(P.send, 22)}</button>
   </div>
   ${hlRowHTML(u.uid, false)}
   <div class="grid">${tiles}</div>
@@ -1338,7 +1503,8 @@ function renderShell(inner) {
     try { await setFollow(viewUser.uid, want); viewFollowing = want; viewFollowers += want ? 1 : -1; render(); }
     catch (e) { toast(errMsg(e)); fb.disabled = false; }
   };
-  bindActions($app);
+  bindActions($app); bindVideos($app); bindAvatars($app);
+  const sp = document.getElementById("shareProf"); if (sp) sp.onclick = () => shareProfile(view === "user" && viewUser ? viewUser : me);
   $app.querySelectorAll("[data-notifs]").forEach(b => b.onclick = openNotifs);
   $app.querySelectorAll("[data-plus]").forEach(b => b.onclick = openCreateChooser);
   $app.querySelectorAll("[data-newstory]").forEach(b => b.onclick = () => { view = "newstory"; render(); window.scrollTo(0, 0); });
@@ -1427,16 +1593,17 @@ function renderPost() {
   <div class="top">
     <button class="iconbtn" id="back" aria-label="Back">${ic(P.back)}</button>
     <div class="title">Post</div>
-    ${mine ? `<button class="iconbtn" id="del" aria-label="Delete post">${ic(P.trash, 24, "#c5221f")}</button>` : `<span style="width:44px"></span>`}
+    <button class="iconbtn" id="pmenu" aria-label="More options">${ic(P.more)}</button>
   </div>
   <div style="margin:8px 16px">
     <div class="row" style="gap:10px;margin:0 4px 12px"><div class="fav">${(() => { const au = mine ? me : profileCache[p.uid]; return au?.photo ? `<img src="${au.photo}" alt="">` : esc((p.username || "?").charAt(0).toUpperCase()); })()}</div>
       <div style="font-size:14px"><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></div></div>
-    ${p.mediaType === "video" ? `<video class="pmedia" src="${p.mediaUrl}" controls playsinline preload="metadata"></video>` : `<img class="pmedia" src="${bigUrl(p)}" alt="Post by ${esc(p.username)}">`}
+    ${p.mediaType === "video" ? vidHTML(p) : `<img class="pmedia" src="${bigUrl(p)}" alt="Post by ${esc(p.username)}">`}
     ${actionsHTML(p)}
     ${p.caption ? `<p style="font-size:15px;line-height:22px;margin:6px 4px 14px;white-space:pre-wrap"><b>${esc(p.username)}</b> ${esc(p.caption)}</p>` : ""}
   </div>`;
-  bindActions($app);
+  bindActions($app); bindVideos($app);
+  document.getElementById("pmenu").onclick = () => openPostMenu(p);
   document.getElementById("back").onclick = () => { view = postBack || "profile"; render(); };
   const d = document.getElementById("del");
   if (d) d.onclick = async () => {
@@ -1494,8 +1661,9 @@ function renderChat() {
     box.innerHTML = list.map(m => {
       const mine = m.senderUid === me.uid;
       const q = m.replyTo ? `<div class="q"><b>${m.replyTo.senderUid === me.uid ? "You" : esc(profileCache[m.replyTo.senderUid]?.name || "")}</b><br>${esc(m.replyTo.text)}</div>` : "";
+      const sr = m.storyRef ? `<div class="q"><b>${mine ? "You replied to a story" : "Replied to your story"}</b><br><img src="${m.storyRef.thumb}" alt="Story" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-top:4px"></div>` : "";
       const body = m.type === "image" ? `<img src="${m.mediaData}" alt="Photo" data-img="${m.id}">` : esc(m.text);
-      return `<div class="bub ${mine ? "mine" : "theirs"}" data-mid="${m.id}" tabindex="0" role="button" aria-label="Message options">${q}${body}<div class="meta">${fmtTime(m.createdAt)}${m.edited ? " · edited" : ""}</div></div>` +
+      return `<div class="bub ${mine ? "mine" : "theirs"}" data-mid="${m.id}" tabindex="0" role="button" aria-label="Message options">${sr}${q}${body}<div class="meta">${fmtTime(m.createdAt)}${m.edited ? " · edited" : ""}</div></div>` +
         (lastMine && m.id === lastMine.id && (m.seenBy || []).includes(uid) ? `<div class="seen">Seen</div>` : "");
     }).join("");
     window.scrollTo(0, document.body.scrollHeight);
@@ -1646,7 +1814,7 @@ function renderEdit() {
     }
   } catch { me = null; }
   authMode = accounts.length ? "chooser" : "login";
-  ready = true; render();
+  ready = true; render(); hideSplash();
 })();
 </script>
 </body>
