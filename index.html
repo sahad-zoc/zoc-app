@@ -74,7 +74,7 @@ button{cursor:pointer;border:0;background:none}
 .mini img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* sheet */
-.overlay{position:fixed;inset:0;background:#00000073;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:#00000073;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:16px 0 calc(28px + env(safe-area-inset-bottom))}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .srow{display:flex;align-items:center;gap:16px;padding:10px 20px;width:100%;text-align:left;font-weight:700;font-size:16px}
@@ -130,7 +130,7 @@ button{cursor:pointer;border:0;background:none}
 .obtn{text-align:center;font-size:12px}
 .obtn span{width:64px;height:64px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
 
-#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#1a1a1a;transition:opacity .2s ease,visibility .2s}
+#splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#1a1a1a;transition:opacity .2s ease,visibility .2s}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .sp-logo{width:84px;height:84px;border-radius:24%;overflow:hidden}
 .sp-logo img{width:100%;height:100%;display:block;object-fit:cover}
@@ -145,12 +145,12 @@ button{cursor:pointer;border:0;background:none}
 .sreply input{flex:1;min-height:48px;border-radius:24px;border:1px solid #ffffffaa;background:#00000066;color:#fff;padding:0 18px;font-size:15px}
 .sreply input::placeholder{color:#ffffffcc}
 .sreply input:focus{outline:2px solid #fff}
-.avview{position:fixed;inset:0;background:#000e;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff}
+.avview{position:fixed;top:0;right:0;bottom:0;left:0;background:#000e;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff}
 .avview .big{width:min(80vw,340px);height:min(80vw,340px);border-radius:50%;overflow:hidden;background:var(--avatar);display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:700;box-shadow:0 10px 60px #7c3aed66}
 .avview .big img{width:100%;height:100%;object-fit:cover}
 .nav{z-index:30}
 .bellwrap .navdot{top:6px;right:6px}
-.reels{position:fixed;inset:0;margin:0 auto;max-width:480px;overflow-y:scroll;scroll-snap-type:y mandatory;background:#000;z-index:10;scrollbar-width:none}
+.reels{position:fixed;top:0;right:0;bottom:0;left:0;margin:0 auto;max-width:480px;overflow-y:scroll;scroll-snap-type:y mandatory;background:#000;z-index:10;scrollbar-width:none}
 .reels::-webkit-scrollbar{display:none}
 .rl{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000}
 .rl .vwrap{height:100%;border-radius:0}
@@ -168,28 +168,30 @@ button{cursor:pointer;border:0;background:none}
 .recbar{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:28px;padding:4px 6px}
 .recdot{width:12px;height:12px;border-radius:6px;background:#e0245e;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
-.callov{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,#264653,#111);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.callov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:150;background:linear-gradient(180deg,#264653,#111);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .callov .cav{width:140px;height:140px;border-radius:50%;overflow:hidden;background:var(--avatar);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700}
 .callov .cav img{width:100%;height:100%;object-fit:cover}
-.callov .crow2{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px}
+.callov .crow2{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:0}
+.callov .crow2>*{margin:0 11px}
 .callov .cb{width:66px;height:66px;border-radius:50%;background:#ffffff2e;display:flex;align-items:center;justify-content:center}
 .callov .cb.red{background:#d93025}.callov .cb.green{background:#188038}.callov .cb.off{background:#fff}
-.callov #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.callov #rv.hid{width:1px;height:1px;opacity:0;inset:auto}
+.callov #rv{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:#000}
+.callov #rv.hid{width:1px;height:1px;opacity:0;top:auto;left:auto}
 .callov #lv{position:absolute;right:14px;top:calc(18px + env(safe-area-inset-top));width:96px;height:140px;object-fit:cover;border-radius:16px;border:2px solid #fff;background:#000;z-index:2;transform:scaleX(-1)}
 .callov .cinfo{position:relative;z-index:2;text-shadow:0 1px 4px #000}
-.recbar{position:absolute;inset:0;background:var(--soft);border-radius:28px;display:flex;align-items:center;gap:10px;padding:4px 6px;z-index:2}
+.recbar{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--soft);border-radius:28px;display:flex;align-items:center;gap:10px;padding:4px 6px;z-index:2}
 .recdot{width:10px;height:10px;border-radius:5px;background:#e0245e;animation:blink 1s infinite;flex:none}
 @keyframes blink{50%{opacity:.25}}
 .mbar .row2{position:relative}
-.callv{position:fixed;inset:0;z-index:120;margin:0 auto;max-width:480px;background:linear-gradient(180deg,#1b1035,#0b0416);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}
-.callv video.cr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.callv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:120;margin:0 auto;max-width:480px;background:linear-gradient(180deg,#1b1035,#0b0416);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}
+.callv video.cr{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:#000}
 .callv .cl{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:104px;height:150px;border-radius:18px;object-fit:cover;background:#222;border:2px solid #fff;z-index:3;transform:scaleX(-1)}
 .callv .cinfo{position:relative;z-index:2;text-align:center;padding:calc(70px + env(safe-area-inset-top)) 20px 0;text-shadow:0 1px 8px #0008}
 .callv .cav{width:132px;height:132px;border-radius:50%;margin:0 auto 18px;overflow:hidden;background:var(--avatar);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;box-shadow:0 10px 50px #7c3aed88}
 .callv .cav img{width:100%;height:100%;object-fit:cover}
-.callv .cctl{position:relative;z-index:2;display:flex;gap:22px;justify-content:center;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
-.callv .cb{width:64px;height:64px;border-radius:50%;background:#ffffff33;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.callv .cctl{position:relative;z-index:2;display:flex;gap:0;justify-content:center;padding:0 6px calc(40px + env(safe-area-inset-bottom));width:100%;box-sizing:border-box}
+.callv .cctl>*{margin:0 5px;flex:none}
+.callv .cb{width:58px;height:58px;flex:none;border-radius:50%;background:#ffffff33;display:flex;align-items:center;justify-content:center;flex-direction:column}
 .callv .cb[aria-pressed="true"]{background:#fff}
 .callv .cb.end{background:#d93025}.callv .cb.acc{background:#188038}
 .callv .lbl{font-size:12px;margin-top:6px;text-align:center}
@@ -220,7 +222,7 @@ button{cursor:pointer;border:0;background:none}
 .ntext{flex:1;min-width:0;text-align:left;font-size:14px;line-height:20px;word-break:break-word}
 .nthumb{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:var(--soft)}
 .nbtn{min-height:40px;padding:0 14px;border-radius:20px;font-weight:700;font-size:13px;flex:none}
-.sv{position:fixed;inset:0;margin:0 auto;max-width:480px;background:#000;z-index:50;display:flex;flex-direction:column;color:#fff}
+.sv{position:fixed;top:0;right:0;bottom:0;left:0;margin:0 auto;max-width:480px;background:#000;z-index:50;display:flex;flex-direction:column;color:#fff}
 .sv .bars{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
 .sv .bar{flex:1;height:3px;border-radius:2px;background:#ffffff55;overflow:hidden}
 .sv .bar i{display:block;height:100%;width:0;background:#fff}
@@ -245,6 +247,22 @@ button{cursor:pointer;border:0;background:none}
 #toast.show{opacity:1}
 .loading{padding:40vh 0 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+@supports not (aspect-ratio: 9/16){.vwrap video{height:150vw;max-height:85vh}}
+.vp{display:flex;align-items:center;gap:10px;min-width:210px;max-width:270px}
+.vpb{width:42px;height:42px;border-radius:50%;background:#ffffff40;display:flex;align-items:center;justify-content:center;flex:none}
+.bub.theirs .vpb{background:#0000001a}
+.vpbar{flex:1;height:8px;border-radius:4px;background:#ffffff59;overflow:hidden;cursor:pointer;min-width:60px}
+.bub.theirs .vpbar{background:#00000026}
+.vpbar i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.bub.theirs .vpbar i{background:var(--blue)}
+.vpt{font-size:12px;min-width:36px;text-align:right}
+.mvid{position:relative;display:block;width:210px;max-width:100%;border-radius:16px;overflow:hidden;background:#000;padding:0;line-height:0}
+.mvid img{width:100%;height:280px;object-fit:cover;display:block;border-radius:0;background:#222}
+.mvid .pl{position:absolute;left:50%;top:50%;margin:-26px 0 0 -26px;width:52px;height:52px;border-radius:50%;background:#0009;display:flex;align-items:center;justify-content:center}
+.mvid .dur{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font-size:11px;border-radius:10px;padding:2px 8px;line-height:16px}
+.callv .cctl{flex-wrap:wrap;gap:14px 16px}
+.callv .cb.on{background:#ffffff}
 </style>
 </head>
 <body>
@@ -368,6 +386,8 @@ const P = {
   video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/>',
   mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
   slash: '<path d="M3 3l18 18"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  cam2: '<path d="M4 9a8 8 0 0114-3l2 2M20 15a8 8 0 01-14 3l-2-2M20 4v4h-4M4 20v-4h4"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18M10.6 6.1A10 10 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.8C3.7 8.6 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 004.2 4.2"/>'
 };
@@ -571,7 +591,7 @@ function startChats() {
   }, () => {});
 }
 function stopChats() { if (unsubChats) unsubChats(); unsubChats = null; chats = []; chatsUid = ""; }
-function stopThread() { if (unsubMsgs) unsubMsgs(); if (unsubPres) unsubPres(); unsubMsgs = unsubPres = null; }
+function stopThread() { try { stopVp(); } catch {} if (unsubMsgs) unsubMsgs(); if (unsubPres) unsubPres(); unsubMsgs = unsubPres = null; }
 function beat(on) {
   if (!me || !auth?.currentUser) return;
   const b = writeBatch(db); b.set(doc(db, "userPresence", me.uid), { uid: me.uid, online: on, lastSeen: serverTimestamp() }); b.commit().catch(() => {});
@@ -608,17 +628,18 @@ function photoToData(file, max = 720) {
     img.src = url;
   });
 }
-const prevText = m => m.type === "image" ? "Photo" : m.type === "audio" ? "Voice message" : (m.text || "");
-async function sendMessage({ type = "text", text = "", mediaData = "", to = null, storyRef = null, share = null, mime = "", dur = 0 }) {
+const prevText = m => m.media ? (m.media.kind === "video" ? "Video" : "Photo") : m.type === "image" ? "Photo" : m.type === "audio" ? "Voice message" : (m.text || "");
+async function sendMessage({ type = "text", text = "", mediaData = "", to = null, storyRef = null, share = null, mime = "", dur = 0, media = null }) {
   const other = to || curChat.uid, cid = convId(me.uid, other);
   const msg = { senderUid: me.uid, type, text, mediaData, createdAt: serverTimestamp(), deliveredTo: [], seenBy: [] };
   if (storyRef) msg.storyRef = storyRef;
   if (share) msg.share = share;
+  if (media) msg.media = media;
   if (type === "audio") { msg.mime = mime; msg.dur = dur; }
   if (!to && replyTo) msg.replyTo = { id: replyTo.id, senderUid: replyTo.senderUid, type: replyTo.type, text: prevText(replyTo).slice(0, 80) };
   const cref = doc(db, "conversations", cid);
   const b1 = writeBatch(db);
-  b1.set(cref, { members: [me.uid, other].sort(), lastText: (share && !text ? "Shared " + shareLabel(share) : type === "image" ? "Photo" : type === "audio" ? "Voice message" : text).slice(0, 80), lastSenderUid: me.uid, updatedAt: serverTimestamp() }, { merge: true });
+  b1.set(cref, { members: [me.uid, other].sort(), lastText: (share && !text ? "Shared " + shareLabel(share) : media ? "Video" : type === "image" ? "Photo" : type === "audio" ? "Voice message" : text).slice(0, 80), lastSenderUid: me.uid, updatedAt: serverTimestamp() }, { merge: true });
   await b1.commit();                                   // the chat must exist before its first message
   const b2 = writeBatch(db);
   b2.set(doc(collection(db, "conversations", cid, "messages")), msg);
@@ -878,6 +899,49 @@ function bindVoice($) {
   return () => { if (rec) finish(false); };
 }
 
+/* ---------- voice message player (custom, shows the real length) ---------- */
+let vplay = null;
+const fmtDur = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function vpHTML(m) {
+  return `<div class="vp" data-vp="${m.id}" data-dur="${m.dur || 0}"><button type="button" class="vpb" data-vpb aria-label="Play voice message">${ic(P.play, 20, "#ffffff")}</button><div class="vpbar" data-vpbar role="progressbar" aria-label="Voice message progress"><i></i></div><span class="vpt">${m.dur ? fmtDur(m.dur) : "Voice"}</span></div>`;
+}
+function vpUpdate() {
+  document.querySelectorAll(".vp").forEach(el => {
+    const id = el.dataset.vp, on = !!(vplay && vplay.id === id), a = on ? vplay.audio : null, total = +el.dataset.dur || 0;
+    const playing = !!(a && !a.paused), mineBub = !!el.closest(".mine");
+    const b = el.querySelector(".vpb"); b.innerHTML = ic(playing ? P.pause : P.play, 20, mineBub ? "#ffffff" : "#111111");
+    b.setAttribute("aria-label", playing ? "Pause voice message" : "Play voice message");
+    const dur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : total;
+    el.querySelector(".vpbar i").style.width = on && dur ? Math.min(100, a.currentTime / dur * 100) + "%" : "0%";
+    el.querySelector(".vpt").textContent = on && a.currentTime > 0.2 ? fmtDur(a.currentTime) : (total ? fmtDur(total) : (dur ? fmtDur(dur) : "Voice"));
+  });
+}
+function vpToggle(m) {
+  if (vplay && vplay.id === m.id) { if (vplay.audio.paused) { const p = vplay.audio.play(); if (p && p.catch) p.catch(() => {}); } else vplay.audio.pause(); return; }
+  stopVp();
+  const a = new Audio(m.mediaData); a.preload = "auto"; vplay = { id: m.id, audio: a };
+  a.ontimeupdate = vpUpdate; a.onplay = vpUpdate; a.onpause = vpUpdate;
+  a.onended = () => { try { a.currentTime = 0; } catch {} vpUpdate(); };
+  a.onerror = () => { toast("This voice message can’t be played on this phone."); stopVp(); };
+  const p = a.play(); if (p && p.catch) p.catch(() => toast("Couldn’t play the voice message."));
+  vpUpdate();
+}
+function vpSeek(m, frac) {
+  if (!vplay || vplay.id !== m.id) { vpToggle(m); return; }
+  const a = vplay.audio, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (m.dur || 0);
+  if (d) { try { a.currentTime = Math.max(0, Math.min(d, frac * d)); } catch {} }
+}
+function stopVp() { if (vplay) { try { vplay.audio.pause(); } catch {} vplay = null; } vpUpdate(); }
+function viewVideoMsg(m) {
+  const url = m.media.url;
+  const { o, close } = sheet(`<div style="padding:0 16px"><video src="${url}" poster="${m.media.thumb}" controls autoplay playsinline style="width:100%;border-radius:20px;display:block;max-height:62vh;background:#000"></video>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn soft" id="vClose">Close</button><button class="btn primary" id="vSave">${ic(P.download, 20, "#ffffff")}Save</button></div></div>`);
+  o.querySelector("#vClose").onclick = close;
+  o.querySelector("#vSave").onclick = () => {
+    const a = document.createElement("a"); a.href = url.replace("/upload/", "/upload/fl_attachment:zoc-video/"); a.download = ""; document.body.appendChild(a); a.click(); a.remove(); toast("Downloading video…");
+  };
+}
+
 /* ---------- audio / video calls (WebRTC, signalling through Firestore) ---------- */
 const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 let call = null, unsubCalls = null, callsUid = "", incoming = null, ringTimer = null, ringCtx = null;
@@ -938,13 +1002,54 @@ function openCallUI(c) {
   const o = document.createElement("div"); o.className = "callv"; o.id = "callUI"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Call");
   o.innerHTML = `<video class="cr" id="cRemote" autoplay playsinline ${video ? "" : "hidden"}></video>
     ${video ? `<video class="cl" id="cLocal" autoplay muted playsinline></video>` : ""}
-    <div class="cinfo">${video ? "" : `<div class="cav">${callAv(u)}</div>`}<div style="font-size:24px;font-weight:700">${esc(u?.name || "")}</div><div id="cStat" style="margin-top:6px;opacity:.9">Calling…</div></div>
-    <div class="cctl">${cbtn("cMic", P.mic, "Mute", "", "false")}${video ? cbtn("cCam", P.video, "Camera", "", "false") : ""}${cbtn("cEnd", P.phone, "End", "end")}</div>`;
+    <div class="cinfo">${video ? "" : `<div class="cav">${callAv(u)}</div>`}<div style="font-size:24px;font-weight:700">${esc(u?.name || "")}</div><div id="cStat" style="margin-top:6px;opacity:.9">Calling…</div>${video ? "" : `<div style="margin-top:8px;opacity:.7;font-size:13px">Tap Speaker for loud sound</div>`}</div>
+    <div class="cctl">${cbtn("cMic", P.mic, "Mute", "", "false")}${cbtn("cSpk", P.volOn, "Speaker", "", "false")}${video ? cbtn("cCam", P.video, "Camera", "", "false") + cbtn("cFlip", P.cam2, "Flip") : ""}${cbtn("cEnd", P.phone, "End", "end")}</div>`;
   document.body.appendChild(o);
   const lv = o.querySelector("#cLocal"); if (lv) lv.srcObject = c.local;
   o.querySelector("#cMic").onclick = e => { const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true"; c.local.getAudioTracks().forEach(t => { t.enabled = !on; }); b.setAttribute("aria-pressed", String(on)); b.innerHTML = ic(P.mic, 28, on ? "#111111" : "#ffffff") + (on ? ic(P.slash, 28, "#111111").replace('<svg ', '<svg style="position:absolute" ') : ""); };
   const cam = o.querySelector("#cCam"); if (cam) cam.onclick = e => { const b = e.currentTarget, off = b.getAttribute("aria-pressed") !== "true"; c.local.getVideoTracks().forEach(t => { t.enabled = !off; }); b.setAttribute("aria-pressed", String(off)); b.innerHTML = ic(P.video, 28, off ? "#111111" : "#ffffff"); };
   o.querySelector("#cEnd").onclick = () => endCall(c, true, "Call ended");
+  c.speaker = video; c.facing = c.facing || "user";
+  const spk = o.querySelector("#cSpk");
+  const paintSpk = () => { spk.setAttribute("aria-pressed", String(c.speaker)); spk.classList.toggle("on", c.speaker); spk.innerHTML = ic(c.speaker ? P.volOn : P.volOff, 28, c.speaker ? "#111111" : "#ffffff"); };
+  spk.onclick = async () => { c.speaker = !c.speaker; paintSpk(); const how = await applySpeaker(c); toast(c.speaker ? "Loudspeaker on" : how === "routed" ? "Earpiece" : "Earpiece mode (lower volume)"); };
+  paintSpk(); applySpeaker(c);
+  const fl = o.querySelector("#cFlip"); if (fl) fl.onclick = () => flipCamera(c, fl);
+}
+
+// Switches between loudspeaker and earpiece. Real routing only works where the phone lists both outputs;
+// otherwise earpiece mode simply lowers the volume.
+async function applySpeaker(c) {
+  const v = document.getElementById("cRemote"); if (!v) return "none";
+  try {
+    if (typeof v.setSinkId === "function" && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audiooutput");
+      const spk = outs.find(d => /speaker/i.test(d.label) && !/ear/i.test(d.label));
+      const ear = outs.find(d => /earpiece|handset|receiver/i.test(d.label));
+      if (spk && ear) { await v.setSinkId((c.speaker ? spk : ear).deviceId); v.volume = 1; return "routed"; }
+    }
+  } catch {}
+  v.volume = c.speaker ? 1 : 0.35;
+  return "volume";
+}
+async function flipCamera(c, btn) {
+  if (c.flipping) return; c.flipping = true; btn.disabled = true;
+  const next = c.facing === "environment" ? "user" : "environment";
+  const old = c.local.getVideoTracks()[0], wasOff = old ? !old.enabled : false;
+  const sender = c.pc.getSenders().find(s => s.track === old || (s.track && s.track.kind === "video"));
+  const show = () => { const lv = document.getElementById("cLocal"); if (lv) { lv.srcObject = null; lv.srcObject = c.local; lv.style.transform = c.facing === "user" ? "scaleX(-1)" : "none"; if (lv.play) lv.play().catch(() => {}); } };
+  const open = async facing => {
+    let ns; try { ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: facing } } }); } catch { ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } }); }
+    const nt = ns.getVideoTracks()[0]; nt.enabled = !wasOff; c.local.addTrack(nt); if (sender) await sender.replaceTrack(nt); c.facing = facing; show();
+  };
+  try {
+    if (old) { old.stop(); c.local.removeTrack(old); }
+    await open(next);
+  } catch {
+    toast("Couldn’t switch the camera.");
+    try { await open(c.facing || "user"); } catch {}
+  }
+  c.flipping = false; btn.disabled = false;
 }
 const callStat = (c, s) => { const el = document.getElementById("cStat"); if (el) el.textContent = s; };
 function attachRemote(c, stream) { const v = document.getElementById("cRemote"); if (v && v.srcObject !== stream) { v.srcObject = stream; v.play && v.play().catch(() => {}); } }
@@ -1997,8 +2102,8 @@ function renderChat() {
   <form class="mbar" id="mForm">
     <div id="rbar"></div>
     <div class="row2">
-      <label class="iconbtn" for="mFile" style="background:none;cursor:pointer" aria-label="Send photo">${ic(P.image)}</label>
-      <input id="mFile" type="file" accept="image/*" hidden>
+      <label class="iconbtn" for="mFile" style="background:none;cursor:pointer" aria-label="Send photo or video">${ic(P.image)}</label>
+      <input id="mFile" type="file" accept="image/*,video/*" hidden>
       <input type="text" id="mIn" placeholder="Message…" aria-label="Message" maxlength="4000" autocomplete="off">
       <button type="button" class="iconbtn" id="mMic" aria-label="Record voice message" style="background:var(--blue);border-radius:22px">${ic(P.mic, 22, "#ffffff")}</button>
       <button class="iconbtn" id="mSend" aria-label="Send" style="background:var(--blue);border-radius:22px;display:none">${ic(P.send, 22, "#ffffff")}</button>
@@ -2007,7 +2112,7 @@ function renderChat() {
   </form>`;
   const $ = id => document.getElementById(id);
   let list = [];
-  $("cBack").onclick = () => { try { stopVoice(); } catch {} stopThread(); replyTo = null; view = chatBack === "user" ? "user" : "chats"; render(); };
+  $("cBack").onclick = () => { try { stopVoice(); } catch {} stopVp(); stopThread(); replyTo = null; view = chatBack === "user" ? "user" : "chats"; render(); };
   $("cWho").onclick = () => { stopThread(); openUser(uid); };
 
   const drawReply = () => {
@@ -2022,14 +2127,17 @@ function renderChat() {
       const q = m.replyTo ? `<div class="q"><b>${m.replyTo.senderUid === me.uid ? "You" : esc(profileCache[m.replyTo.senderUid]?.name || "")}</b><br>${esc(m.replyTo.text)}</div>` : "";
       const sr = m.storyRef ? `<div class="q"><b>${mine ? "You replied to a story" : "Replied to your story"}</b><br><img src="${m.storyRef.thumb}" alt="Story" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-top:4px"></div>` : "";
       const sh = m.share ? `<button class="sharecard" data-share-open="${m.id}" aria-label="Open shared ${m.share.kind}"><img src="${m.share.thumb || "logo.png"}" alt=""><span style="font-size:14px"><b>${esc(m.share.kind === "profile" ? "@" + m.share.username : m.share.username || "")}</b><br><span style="opacity:.85;font-size:12px">${m.share.kind === "profile" ? esc(m.share.name || "") : esc(m.share.caption || "Shared " + shareLabel(m.share))}</span></span></button>` : "";
-      const body = m.type === "image" ? `<img src="${m.mediaData}" alt="Photo" data-img="${m.id}">` : m.type === "audio" ? `<audio controls preload="metadata" src="${m.mediaData}" style="max-width:230px;height:42px" aria-label="Voice message"></audio>` : (m.text ? esc(m.text) : "");
+      const body = m.media ? `<button class="mvid" data-mvid="${m.id}" aria-label="Play video"><img src="${m.media.thumb}" alt="Video"><span class="pl">${ic(P.play, 24, "#ffffff")}</span>${m.media.dur ? `<span class="dur">${fmtDur(m.media.dur)}</span>` : ""}</button>` + (m.text ? `<div style="margin-top:6px">${esc(m.text)}</div>` : "")
+        : m.type === "image" ? `<img src="${m.mediaData}" alt="Photo" data-img="${m.id}">` : m.type === "audio" ? vpHTML(m) : (m.text ? esc(m.text) : "");
       return `<div class="bub ${mine ? "mine" : "theirs"}" data-mid="${m.id}" tabindex="0" role="button" aria-label="Message options">${sr}${q}${sh}${body}<div class="meta">${fmtTime(m.createdAt)}${m.edited ? " · edited" : ""}</div></div>` +
         (lastMine && m.id === lastMine.id && (m.seenBy || []).includes(uid) ? `<div class="seen">Seen</div>` : "");
     }).join("");
+    vpUpdate();
     window.scrollTo(0, document.body.scrollHeight);
   };
 
   unsubPres = onSnapshot(doc(db, "userPresence", uid), s => { const el = $("cPres"); if (el) el.textContent = s.exists() ? presenceText(s.data({ serverTimestamps: "estimate" })) : ""; }, () => {});
+  const updateDocRead = () => { const b = writeBatch(db); b.update(doc(db, "conversations", cid), { ["readAt." + me.uid]: serverTimestamp() }); b.commit().catch(() => {}); };
   unsubMsgs = onSnapshot(query(collection(db, "conversations", cid, "messages"), orderBy("createdAt", "desc"), limit(60)), snap => {
     list = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).reverse();
     draw();
@@ -2043,7 +2151,6 @@ function renderChat() {
       updateDocRead();
     }
   }, e => toast(errMsg(e)));
-  const updateDocRead = () => { const b = writeBatch(db); b.update(doc(db, "conversations", cid), { ["readAt." + me.uid]: serverTimestamp() }); b.commit().catch(() => {}); };
 
   // opening the chat marks it read (only if the chat exists already)
   if (chats.some(c => c.id === cid)) updateDocRead();
@@ -2060,12 +2167,27 @@ function renderChat() {
   $("cVideo").onclick = () => startCall(uid, "video");
   $("mFile").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    try { toast("Sending photo…"); await sendMessage({ type: "image", mediaData: await photoToData(f) }); replyTo = null; drawReply(); }
-    catch (x) { toast(errMsg(x)); }
+    try {
+      if (f.type.startsWith("video/")) {
+        if (f.size > 50 * 1024 * 1024) throw new Error("This video is too big. Choose one under 50 MB.");
+        const d = await videoInfo(f); if (d > 61) throw new Error("Chat videos can be up to 60 seconds.");
+        toast("Sending video… 0%"); let last = -10;
+        const r = await cloudUpload(f, v => { const p = Math.round(v * 100); if (p - last >= 10) { last = p; toast("Sending video… " + p + "%"); } });
+        await sendMessage({ media: { kind: "video", url: r.secure_url, thumb: thumbUrl({ mediaUrl: r.secure_url, mediaType: "video" }), dur: Math.round(d) } });
+      } else { toast("Sending photo…"); await sendMessage({ type: "image", mediaData: await photoToData(f) }); }
+      replyTo = null; drawReply();
+    } catch (x) { toast(errMsg(x)); }
   };
   $("msgs").onclick = e => {
     const img = e.target.closest("[data-img]");
-    if (e.target.closest("audio")) return;
+    const vb = e.target.closest("[data-vpb]"), vbar = e.target.closest("[data-vpbar]");
+    if (vb || vbar) {
+      const el = e.target.closest("[data-vp]"), vm = el && list.find(x => x.id === el.dataset.vp);
+      if (vm) { if (vbar && !vb) { const r = vbar.getBoundingClientRect(); vpSeek(vm, (e.clientX - r.left) / r.width); } else vpToggle(vm); }
+      return;
+    }
+    const mv = e.target.closest("[data-mvid]");
+    if (mv) { const vm = list.find(x => x.id === mv.dataset.mvid); if (vm && vm.media) viewVideoMsg(vm); return; }
     const so = e.target.closest("[data-share-open]");
     if (so) { const sm = list.find(x => x.id === so.dataset.shareOpen); if (sm && sm.share) openShared(sm.share); return; }
     const bub = e.target.closest("[data-mid]"); if (!bub) return;
@@ -2077,8 +2199,8 @@ function renderChat() {
     const mine = m.senderUid === me.uid, btn = (id, p, l, c = "#111111", bg = "") => `<button class="obtn" id="${id}" style="min-width:72px"><span style="${bg ? "background:" + bg : ""}">${ic(p, 28, c)}</span><div style="color:${c}">${l}</div></button>`;
     const { o, close } = sheet(`<div style="display:flex;justify-content:space-around;padding:8px 8px 4px">
       ${btn("oReply", P.reply, "Reply")}
-      ${m.type === "text" ? btn("oCopy", P.copy, "Copy") : ""}
-      ${mine && m.type === "text" ? btn("oEdit", P.edit, "Edit") : ""}
+      ${m.type === "text" && !m.share && !m.media && m.text ? btn("oCopy", P.copy, "Copy") : ""}
+      ${mine && m.type === "text" && !m.share && !m.media ? btn("oEdit", P.edit, "Edit") : ""}
       ${mine ? btn("oDel", P.trash, "Delete", "#c5221f", "#fce8e6") : ""}</div>`);
     const g = id => o.querySelector("#" + id);
     g("oReply").onclick = () => { close(); replyTo = { id: m.id, senderUid: m.senderUid, type: m.type, text: m.text || "" }; drawReply(); $("mIn").focus(); };
