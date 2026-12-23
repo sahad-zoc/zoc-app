@@ -130,17 +130,14 @@ button{cursor:pointer;border:0;background:none}
 .obtn{text-align:center;font-size:12px}
 .obtn span{width:64px;height:64px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
 
-#splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#1a1a1a;transition:opacity .2s ease,visibility .2s}
-#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.sp-logo{width:84px;height:84px;border-radius:24%;overflow:hidden}
-.sp-logo img{width:100%;height:100%;display:block;object-fit:cover}
 .avatar,.avs,.fav{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .avatar img,.avs img,.fav img{-webkit-user-drag:none;pointer-events:none}
 .vwrap{position:relative;background:#000;border-radius:20px;overflow:hidden;line-height:0}
 .vwrap video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;max-height:85vh;background:#000}
 .vbtn{position:absolute;width:40px;height:40px;border-radius:50%;background:#000a;display:flex;align-items:center;justify-content:center}
 .vmute{right:10px;bottom:10px}.vfull{right:10px;top:10px}
-.pmark{position:absolute;left:50%;top:50%;margin:-32px 0 0 -32px;width:64px;height:64px;border-radius:50%;background:#0008;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pmark{position:absolute;left:50%;top:50%;margin:-32px 0 0 -32px;width:64px;height:64px;border-radius:50%;background:#0008;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(.7);transition:opacity .25s ease,transform .25s ease}
+.pmark.show{opacity:1;transform:scale(1)}
 .sreply{display:flex;gap:8px;width:100%;padding:0 4px;align-items:center}
 .sreply input{flex:1;min-height:48px;border-radius:24px;border:1px solid #ffffffaa;background:#00000066;color:#fff;padding:0 18px;font-size:15px}
 .sreply input::placeholder{color:#ffffffcc}
@@ -149,17 +146,28 @@ button{cursor:pointer;border:0;background:none}
 .avview .big{width:min(80vw,340px);height:min(80vw,340px);border-radius:50%;overflow:hidden;background:var(--avatar);display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:700;box-shadow:0 10px 60px #7c3aed66}
 .avview .big img{width:100%;height:100%;object-fit:cover}
 .nav{z-index:30}
+.nav.dock{left:0;right:0;transform:none;margin:0 auto;width:100%;max-width:480px;bottom:0;border-radius:0;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#000;border:0;box-shadow:none;z-index:40}
+.rprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff44;z-index:3}
+.rprog i{display:block;height:100%;width:0;background:#fff}
+.rfollow{border:1px solid #fff;color:#fff;border-radius:10px;padding:0 14px;min-height:34px;font-size:14px;font-weight:700;background:#0003}
+.rcap{font-size:14px;line-height:20px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.rcap.open{display:block;max-height:34vh;overflow:auto}
+.ptabs{display:flex;border-top:1px solid var(--line);margin-top:14px}
+.ptabs button{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid transparent;opacity:.5}
+.ptabs button[aria-selected="true"]{border-bottom-color:#111;opacity:1}
+.tile.reel{height:196px}
+.tile .tv{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:4px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
 .bellwrap .navdot{top:6px;right:6px}
-.reels{position:fixed;top:0;right:0;bottom:0;left:0;margin:0 auto;max-width:480px;overflow-y:scroll;scroll-snap-type:y mandatory;background:#000;z-index:10;scrollbar-width:none}
+.reels{position:fixed;top:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));left:0;margin:0 auto;max-width:480px;overflow-y:scroll;scroll-snap-type:y mandatory;background:#000;z-index:10;scrollbar-width:none}
 .reels::-webkit-scrollbar{display:none}
-.rl{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000}
+.rl{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000}
 .rl .vwrap{height:100%;border-radius:0}
 .rl .vwrap video{aspect-ratio:auto;height:100%;max-height:none}
 .rl .vfull{display:none}
-.rl .vmute{right:12px;bottom:calc(92px + env(safe-area-inset-bottom))}
-.ractions{position:absolute;right:6px;bottom:calc(150px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;align-items:center;z-index:2}
+.rl .vmute{right:12px;bottom:14px}
+.ractions{position:absolute;right:6px;bottom:70px;display:flex;flex-direction:column;gap:14px;align-items:center;z-index:2}
 .rbtn{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-size:12px;font-weight:700;min-width:52px;min-height:52px;justify-content:center;text-shadow:0 1px 3px #000}
-.rinfo{position:absolute;left:14px;right:84px;bottom:calc(98px + env(safe-area-inset-bottom));color:#fff;z-index:2;text-shadow:0 1px 4px #000}
+.rinfo{position:absolute;left:14px;right:84px;bottom:18px;color:#fff;z-index:2;text-shadow:0 1px 4px #000}
 .rwho{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:6px;min-height:44px;font-size:15px}
 .rtitle{position:fixed;top:calc(14px + env(safe-area-inset-top));left:18px;z-index:12;color:#fff;font-weight:700;font-size:22px;text-shadow:0 1px 4px #000}
 .sharecard{display:flex;align-items:center;gap:10px;background:#0000001f;border-radius:14px;padding:6px;margin-bottom:6px;text-align:left;color:inherit;width:100%}
@@ -266,10 +274,8 @@ button{cursor:pointer;border:0;background:none}
 </style>
 </head>
 <body>
-<div id="app"><div class="loading">Loading…</div></div>
+<div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="splash" role="presentation"><div class="sp-logo"><img src="logo.png" alt=""></div></div>
-<script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("hide")},6000)</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -375,6 +381,7 @@ const P = {
   vcam: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/>',
   mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
   slash: '<path d="M3 3l18 18"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
   link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
@@ -662,7 +669,7 @@ function tryPlay(v) {
 function vidHTML(p) {
   return `<div class="vwrap" data-vwrap>
     <video src="${p.mediaUrl}" poster="${thumbUrl(p)}" playsinline loop muted preload="metadata" data-autoplay aria-label="Video by ${esc(p.username)}"></video>
-    <span class="pmark" hidden>${ic(P.play, 30, "#ffffff")}</span>
+    <span class="pmark">${ic(P.play, 30, "#ffffff")}</span>
     <button class="vbtn vmute" data-mute aria-label="Unmute" aria-pressed="false">${ic(P.volOff, 20, "#ffffff")}</button>
     <button class="vbtn vfull" data-full aria-label="Full screen">${ic(P.full, 20, "#ffffff")}</button></div>`;
 }
@@ -681,12 +688,16 @@ function bindVideos(root) {
     const fit = () => { if (v.videoWidth) v.style.objectFit = v.videoWidth > v.videoHeight ? "contain" : "cover"; };
     v.addEventListener("loadedmetadata", fit); fit();
     const w = v.closest("[data-vwrap]"), mark = w.querySelector(".pmark");
+    const hideMark = () => { clearTimeout(w._pt); mark.classList.remove("show"); };
+    const flash = () => { clearTimeout(w._pt); mark.classList.add("show"); w._pt = setTimeout(() => mark.classList.remove("show"), 2000); };
     w.onclick = e => {
       if (e.target.closest("[data-mute],[data-full]")) return;
-      if (v.paused) { v._userPaused = false; tryPlay(v); } else { v._userPaused = true; v.pause(); }
+      if (v.paused) { v._userPaused = false; hideMark(); tryPlay(v); } else { v._userPaused = true; v.pause(); flash(); }
     };
-    v.onplay = () => { mark.hidden = true; };
-    v.onpause = () => { mark.hidden = !v._userPaused; };
+    v.onplay = hideMark;
+    v.onpause = () => { if (v._userPaused) flash(); };
+    const prog = w.closest(".rl") && w.closest(".rl").querySelector(".rprog i");
+    if (prog) v.ontimeupdate = () => { if (v.duration) prog.style.width = (v.currentTime / v.duration * 100) + "%"; };
   });
   root.querySelectorAll("[data-mute]").forEach(b => b.onclick = e => {
     e.stopPropagation(); soundOn = !soundOn; applySound();
@@ -751,11 +762,41 @@ async function handleLink(l) {
     else if (l.u) { const r = await searchUser(l.u); if (r && r !== "none") await openUser(r.uid); else toast("Account not found."); }
   } catch (e) { toast(errMsg(e)); }
 }
-function hideSplash() {
-  const s = document.getElementById("splash"); if (!s) return;
-  const wait = Math.max(0, 300 - performance.now());
-  setTimeout(() => { s.classList.add("hide"); setTimeout(() => s.remove(), 400); }, wait);
+
+/* ---------- views (how many people watched a post or reel) ---------- */
+const fmtNum = n => { n = n || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K"; return String(n); };
+let viewedSet = null, viewedFor = "", vwo = null, profileTab = "posts";
+const viewedKey = () => "zoc.viewed." + me.uid;
+function viewedIds() {
+  if (viewedFor !== me.uid) { try { viewedSet = new Set(JSON.parse(lsGet(viewedKey()) || "[]")); } catch { viewedSet = new Set(); } viewedFor = me.uid; }
+  return viewedSet;
 }
+function countView(p) {
+  if (!p || !p.id || p.uid === me.uid) return;
+  const s = viewedIds(); if (s.has(p.id)) return;
+  s.add(p.id); lsSet(viewedKey(), JSON.stringify([...s].slice(-1000)));
+  try {
+    const b = writeBatch(db);
+    b.set(doc(db, "posts", p.id, "views", me.uid), { uid: me.uid, createdAt: serverTimestamp() });
+    b.update(doc(db, "posts", p.id), { viewsCount: increment(1) });
+    b.commit().then(() => patchPost(p.id, x => { x.viewsCount = (x.viewsCount || 0) + 1; }))
+      .catch(() => { s.delete(p.id); lsSet(viewedKey(), JSON.stringify([...s].slice(-1000))); });
+  } catch {}
+}
+function bindViews(root) {
+  if (vwo) { vwo.disconnect(); vwo = null; }
+  if (typeof IntersectionObserver === "undefined") return;
+  vwo = new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target;
+    if (e.isIntersecting && e.intersectionRatio >= 0.6) { if (!el._vt) el._vt = setTimeout(() => { countView(findPost(el.dataset.pid)); }, 1200); }
+    else { clearTimeout(el._vt); el._vt = null; }
+  }), { threshold: [0, 0.6, 1] });
+  root.querySelectorAll("[data-pid]").forEach(el => vwo.observe(el));
+}
+const tileHTML = (p, attr, reel) => `<button class="tile ph${reel ? " reel" : ""}" ${attr}="${p.id}" aria-label="Open ${p.mediaType === "video" ? "video" : "post"}, ${p.viewsCount || 0} views"><img src="${thumbUrl(p)}" alt="">${p.mediaType === "video" && !reel ? `<span class="vid">${ic(P.play, 16, "#ffffff")}</span>` : ""}<span class="tv">${ic(P.eye, 15, "#ffffff")}${fmtNum(p.viewsCount)}</span></button>`;
+const tabsHTML = () => `<div class="ptabs" role="tablist">
+  <button role="tab" aria-selected="${profileTab === "posts"}" data-ptab="posts" aria-label="Posts">${ic(P.grid, 26)}</button>
+  <button role="tab" aria-selected="${profileTab === "reels"}" data-ptab="reels" aria-label="Reels">${ic(P.reel, 26)}</button></div>`;
 
 /* ---------- discover (explore, reels, suggestions) ---------- */
 async function fetchDiscover(force) {
@@ -774,7 +815,7 @@ async function loadDiscover(force) {
 function exploreHTML() {
   if (discover === null || discoverUid !== me.uid) return `<p class="center muted" style="font-size:13px;margin-top:20px">Loading…</p>`;
   if (!discover.length) return `<p class="center muted" style="font-size:13px;margin-top:20px">Nothing to explore yet.</p>`;
-  return `<div style="padding:12px 20px 6px;font-weight:700;font-size:14px">Explore</div><div class="grid">${discover.map(p => `<button class="tile ph" data-xpost="${p.id}" aria-label="Open post by ${esc(p.username)}"><img src="${thumbUrl(p)}" alt="">${p.mediaType === "video" ? `<span class="vid">${ic(P.play, 16, "#ffffff")}</span>` : ""}</button>`).join("")}</div>`;
+  return `<div style="padding:12px 20px 6px;font-weight:700;font-size:14px">Explore</div><div class="grid">${discover.map(p => tileHTML(p, "data-xpost")).join("")}</div>`;
 }
 function reelBtns(p) {
   const liked = myLikes.has(p.id);
@@ -787,10 +828,12 @@ function reelBtns(p) {
 function reelItem(p) {
   const u = p.uid === me.uid ? me : profileCache[p.uid];
   const av = u?.photo ? `<img src="${u.photo}" alt="">` : esc((p.username || "?").charAt(0).toUpperCase());
-  return `<section class="rl" aria-label="Reel by ${esc(p.username)}">${vidHTML(p)}
+  const following = followingSet && followingUid === me.uid && followingSet.has(p.uid);
+  const fbtn = p.uid !== me.uid && !following ? `<button class="rfollow" data-rfollow="${p.uid}">Follow</button>` : "";
+  return `<section class="rl" data-pid="${p.id}" aria-label="Reel by ${esc(p.username)}">${vidHTML(p)}<div class="rprog" aria-hidden="true"><i></i></div>
     <div class="ractions" data-ractions="${p.id}">${reelBtns(p)}</div>
-    <div class="rinfo"><button class="rwho" data-user="${p.uid}"><span class="fav" style="width:36px;height:36px">${av}</span><b>${esc(p.username)}</b></button>
-      ${p.caption ? `<div style="font-size:14px;line-height:20px;max-height:60px;overflow:hidden;white-space:pre-wrap">${esc(p.caption)}</div>` : ""}</div></section>`;
+    <div class="rinfo"><div class="row" style="gap:10px;margin-bottom:8px"><button class="rwho" data-user="${p.uid}" style="margin:0"><span class="fav" style="width:38px;height:38px">${av}</span><b>${esc(p.username)}</b></button>${fbtn}</div>
+      ${p.caption ? `<div class="rcap" data-rcap role="button" tabindex="0" aria-label="Caption, tap to expand">${esc(p.caption)}</div>` : ""}</div></section>`;
 }
 function renderReels() {
   const vids = (discover || []).filter(p => p.mediaType === "video");
@@ -799,6 +842,11 @@ function renderReels() {
     : vids.length ? `<div class="reels" id="reels">${vids.map(reelItem).join("")}</div>`
       : `<div class="reels"><div style="color:#fff;text-align:center;padding:40vh 30px 0"><b style="font-size:18px">No reels yet</b><p style="opacity:.8;font-size:14px;line-height:21px">Videos that people share will play here.</p></div></div>`;
   renderShell(`<div class="rtitle">Reels</div>${inner}`);
+  $app.querySelectorAll("[data-rcap]").forEach(c => c.onclick = () => c.classList.toggle("open"));
+  $app.querySelectorAll("[data-rfollow]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await setFollow(b.dataset.rfollow, true); toast("Following"); b.remove(); } catch (e) { toast(errMsg(e)); b.disabled = false; }
+  });
 }
 function suggestedHTML() {
   if (discover === null || discoverUid !== me.uid) return "";
@@ -1846,7 +1894,7 @@ function feedCard(p) {
   const media = p.mediaType === "video"
     ? vidHTML(p)
     : `<img class="fmedia" src="${bigUrl(p)}" alt="Post by ${esc(p.username)}" loading="lazy">`;
-  return `<article class="fcard">
+  return `<article class="fcard" data-pid="${p.id}">
     <div class="row"><button class="fhead" data-user="${p.uid}" style="flex:1;width:auto"><span class="fav">${av}</span><span><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></span></button>
       <button class="iconbtn" data-pmenu="${p.id}" aria-label="More options" style="width:40px;height:40px;border-radius:50%;background:none;flex:none">${ic(P.more, 22)}</button></div>
     ${media}
@@ -1889,7 +1937,8 @@ function userHTML() {
   const back = `<button class="iconbtn" data-back aria-label="Back">${ic(P.back)}</button>`;
   if (userLoading || !viewUser) return `<div class="top">${back}</div><p class="center muted" style="margin-top:40px">Loading…</p>`;
   const u = viewUser;
-  const tiles = viewPosts.map(p => `<button class="tile ph" data-vpost="${p.id}" aria-label="Open post"><img src="${thumbUrl(p)}" alt="">${p.mediaType === "video" ? `<span class="vid">${ic('<path d="M8 5v14l11-7z"/>', 16, "#ffffff")}</span>` : ""}</button>`).join("");
+  const reelsTab = profileTab === "reels", vlist = reelsTab ? viewPosts.filter(p => p.mediaType === "video") : viewPosts;
+  const tiles = vlist.map(p => tileHTML(p, "data-vpost", reelsTab)).join("");
   return `
   <div class="top">${back}<div class="title">@${esc(u.username)}</div><span style="width:44px"></span></div>
   <div class="card center">
@@ -1905,8 +1954,9 @@ function userHTML() {
     <button class="btn soft" id="shareProf" aria-label="Share profile" style="flex:none;width:56px;padding:0">${ic(P.send, 22)}</button>
   </div>
   ${hlRowHTML(u.uid, false)}
+  ${tabsHTML()}
   <div class="grid">${tiles}</div>
-  ${viewPosts.length ? "" : `<p class="center muted" style="font-size:13px">No posts yet.</p>`}`;
+  ${vlist.length ? "" : `<p class="center muted" style="font-size:13px">${reelsTab ? "No reels yet." : "No posts yet."}</p>`}`;
 }
 
 function renderSearch() {
@@ -1935,15 +1985,17 @@ function renderSearch() {
 
 function gridHTML() {
   const add = `<button class="tile add" data-go="create" aria-label="New post">${ic(P.plus, 32, "#111111")}</button>`;
-  if (postsUid !== me.uid || myPosts === null) return `<div class="grid">${add}<div class="tile"></div><div class="tile"></div></div><p class="center muted" style="font-size:13px">Loading…</p>`;
-  const tiles = myPosts.map(p => `<button class="tile ph" data-post="${p.id}" aria-label="Open post"><img src="${thumbUrl(p)}" alt="">${p.mediaType === "video" ? `<span class="vid">${ic('<path d="M8 5v14l11-7z"/>', 16, "#ffffff")}</span>` : ""}</button>`).join("");
-  return `<div class="grid">${add}${tiles}</div>` + (myPosts.length ? "" : `<p class="center muted" style="font-size:13px;padding:0 24px">No posts yet. Tap + to share your first photo or video.</p>`);
+  if (postsUid !== me.uid || myPosts === null) return `${tabsHTML()}<div class="grid">${add}<div class="tile"></div><div class="tile"></div></div><p class="center muted" style="font-size:13px">Loading…</p>`;
+  const reels = profileTab === "reels", list = reels ? myPosts.filter(p => p.mediaType === "video") : myPosts;
+  const tiles = list.map(p => tileHTML(p, "data-post", reels)).join("");
+  return `${tabsHTML()}<div class="grid">${reels ? "" : add}${tiles}</div>` + (list.length ? "" : `<p class="center muted" style="font-size:13px;padding:0 24px">${reels ? "No reels yet. Share a video to see it here." : "No posts yet. Tap + to share your first photo or video."}</p>`);
 }
 
 function renderShell(inner) {
-  const on = n => (view === n ? "#1a73e8" : "#111111");
+  const dock = view === "reels";
+  const on = n => dock ? (view === n ? "#ffffff" : "#ffffffb3") : (view === n ? "#1a73e8" : "#111111");
   $app.innerHTML = inner + `
-  <nav class="nav" aria-label="Main">
+  <nav class="nav${dock ? " dock" : ""}" aria-label="Main">
     <button data-go="home" aria-label="Home">${ic(P.home, 26, on("home"))}</button>
     <button data-go="reels" aria-label="Reels">${ic(P.reel, 26, on("reels"))}</button>
     <button class="plus" data-plus aria-label="Create">${ic(P.plus, 24, "#ffffff")}</button>
@@ -1963,7 +2015,8 @@ function renderShell(inner) {
     try { await setFollow(viewUser.uid, want); viewFollowing = want; viewFollowers += want ? 1 : -1; render(); }
     catch (e) { toast(errMsg(e)); fb.disabled = false; }
   };
-  bindActions($app); bindVideos($app); bindAvatars($app);
+  bindActions($app); bindVideos($app); bindViews($app); bindAvatars($app);
+  $app.querySelectorAll("[data-ptab]").forEach(b => b.onclick = () => { profileTab = b.dataset.ptab; render(); });
   const sp = document.getElementById("shareProf"); if (sp) sp.onclick = () => shareProfile(view === "user" && viewUser ? viewUser : me);
   $app.querySelectorAll("[data-notifs]").forEach(b => b.onclick = openNotifs);
   $app.querySelectorAll("[data-plus]").forEach(b => b.onclick = openCreateChooser);
@@ -2060,9 +2113,11 @@ function renderPost() {
       <div style="font-size:14px"><b>${esc(p.username)}</b><br><span class="muted" style="font-size:12px">${postDate(p)}</span></div></div>
     ${p.mediaType === "video" ? vidHTML(p) : `<img class="pmedia" src="${bigUrl(p)}" alt="Post by ${esc(p.username)}">`}
     ${actionsHTML(p)}
+    <div class="muted" style="display:flex;align-items:center;gap:6px;font-size:13px;margin:2px 6px 4px">${ic(P.eye, 16, "#6b6b6b")}<span id="vcount">${fmtNum(p.viewsCount)}</span> views</div>
     ${p.caption ? `<p style="font-size:15px;line-height:22px;margin:6px 4px 14px;white-space:pre-wrap"><b>${esc(p.username)}</b> ${esc(p.caption)}</p>` : ""}
   </div>`;
   bindActions($app); bindVideos($app);
+  setTimeout(() => { if (view === "post" && curPost === p) { countView(p); const vc = document.getElementById("vcount"); if (vc) vc.textContent = fmtNum(p.viewsCount); } }, 1500);
   document.getElementById("pmenu").onclick = () => openPostMenu(p);
   document.getElementById("back").onclick = () => { view = postBack || "profile"; render(); };
   const d = document.getElementById("del");
@@ -2302,7 +2357,7 @@ function renderEdit() {
     }
   } catch { me = null; }
   authMode = accounts.length ? "chooser" : "login";
-  ready = true; render(); hideSplash();
+  ready = true; render();
 })();
 </script>
 </body>
