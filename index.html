@@ -925,7 +925,9 @@ function bindVoice($) {
     if (!send) return;
     const dur = Math.round((Date.now() - r.t0) / 1000); if (dur < 1) return;
     try {
+      if (!r.chunks.length) { toast("The recording came out empty. Please try again."); return; }
       const url = await blobToDataUrl(new Blob(r.chunks, { type: r.mime || "audio/webm" }));
+      if (url.length < 400) { toast("The recording came out empty. Please try again."); return; }
       if (url.length > 480000) { toast("That recording is too long. Keep it under 90 seconds."); return; }
       await sendMessage({ type: "audio", mediaData: url, mime: r.mime, dur }); replyTo = null;
     } catch (e) { toast(errMsg(e)); }
@@ -937,9 +939,10 @@ function bindVoice($) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find(m => MediaRecorder.isTypeSupported(m)) || "";
       const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
-      rec = { mr, stream, chunks: [], t0: Date.now(), mime: mr.mimeType || mime };
-      mr.ondataavailable = e => { if (e.data && e.data.size) rec && rec.chunks.push(e.data); };
-      mr.start(); $("recTime").textContent = "0:00"; $("recBar").style.display = "flex"; rec.timer = setInterval(tick, 500);
+      const chunks = [];
+      rec = { mr, stream, chunks, t0: Date.now(), mime: mr.mimeType || mime };
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.start(1000); $("recTime").textContent = "0:00"; $("recBar").style.display = "flex"; rec.timer = setInterval(tick, 500);
     } catch { toast("Allow microphone access to record."); }
   };
   $("recCancel").onclick = () => finish(false);
@@ -964,22 +967,70 @@ function vpUpdate() {
     el.querySelector(".vpt").textContent = on && a.currentTime > 0.2 ? fmtDur(a.currentTime) : (total ? fmtDur(total) : (dur ? fmtDur(dur) : "Voice"));
   });
 }
+const vpBaseMime = m => String(m.mime || (String(m.mediaData).match(/^data:([^;,]+)/) || [])[1] || "audio/webm").split(";")[0];
+async function vpBlobUrl(m) {
+  const blob = await (await fetch(m.mediaData)).blob();
+  return URL.createObjectURL(new Blob([blob], { type: vpBaseMime(m) }));
+}
+// last resort: decode the recording ourselves and play it through Web Audio
+async function vpWebAudio(m) {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error("no web audio");
+  const ctx = new AC();
+  const arr = await (await fetch(m.mediaData)).arrayBuffer();
+  const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(arr, res, rej); if (p && p.catch) p.catch(rej); });
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+  const w = {
+    _wa: true, paused: false, ended: false, duration: buf.duration, t0: ctx.currentTime, timer: null,
+    get currentTime() { return w.ended ? 0 : Math.min(buf.duration, ctx.currentTime - w.t0); },
+    set currentTime(v) {},
+    play() { w.paused = false; try { ctx.resume(); } catch {} vpUpdate(); return Promise.resolve(); },
+    pause() { w.paused = true; try { ctx.suspend(); } catch {} vpUpdate(); },
+    close() { clearInterval(w.timer); try { src.stop(); } catch {} try { ctx.close(); } catch {} }
+  };
+  src.onended = () => { w.ended = true; w.paused = true; clearInterval(w.timer); vpUpdate(); };
+  w.timer = setInterval(vpUpdate, 250);
+  src.start(0);
+  return w;
+}
 function vpToggle(m) {
-  if (vplay && vplay.id === m.id) { if (vplay.audio.paused) { const p = vplay.audio.play(); if (p && p.catch) p.catch(() => {}); } else vplay.audio.pause(); return; }
+  if (vplay && vplay.id === m.id) {
+    if (vplay.audio._wa && vplay.audio.ended) { stopVp(); }
+    else { if (vplay.audio.paused) { const p = vplay.audio.play(); if (p && p.catch) p.catch(() => {}); } else vplay.audio.pause(); return; }
+  }
+  if (!m.mediaData || m.mediaData.length < 400) { toast("This voice message is empty. It was recorded before a fix. Ask them to send it again."); return; }
   stopVp();
-  const a = new Audio(m.mediaData); a.preload = "auto"; vplay = { id: m.id, audio: a };
-  a.ontimeupdate = vpUpdate; a.onplay = vpUpdate; a.onpause = vpUpdate;
-  a.onended = () => { try { a.currentTime = 0; } catch {} vpUpdate(); };
-  a.onerror = () => { toast("This voice message can’t be played on this phone."); stopVp(); };
-  const p = a.play(); if (p && p.catch) p.catch(() => toast("Couldn’t play the voice message."));
+  const id = m.id;
+  const wire = el => {
+    el.ontimeupdate = vpUpdate; el.onplay = vpUpdate; el.onpause = vpUpdate;
+    el.onended = () => { try { el.currentTime = 0; } catch {} vpUpdate(); };
+  };
+  const tryEl = src => new Promise((resolve, reject) => {
+    const el = new Audio(); el.preload = "auto"; wire(el);
+    let done = false;
+    el.onerror = () => { if (!done) { done = true; reject(new Error("media")); } };
+    el.src = src; vplay = { id, audio: el };
+    const p = el.play();
+    if (p && p.then) p.then(() => { done = true; resolve(el); }).catch(err => { if (!done) { done = true; reject(err); } });
+    else { done = true; resolve(el); }
+  });
+  (async () => {
+    let why = "";
+    try { await tryEl(m.mediaData); return; } catch (e) { why = (e && e.name) || "error"; }
+    if (!vplay || vplay.id !== id) return;
+    try { await tryEl(await vpBlobUrl(m)); return; } catch (e) { why = (e && e.name) || why; }
+    if (!vplay || vplay.id !== id) return;
+    try { const w = await vpWebAudio(m); if (!vplay || vplay.id !== id) { w.close(); return; } vplay = { id, audio: w }; vpUpdate(); return; } catch (e) { why = (e && e.name) || why; }
+    if (vplay && vplay.id === id) stopVp();
+    toast("This voice message can’t be played on this phone (" + why + "). Ask them to send it again.");
+  })();
   vpUpdate();
 }
 function vpSeek(m, frac) {
   if (!vplay || vplay.id !== m.id) { vpToggle(m); return; }
   const a = vplay.audio, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (m.dur || 0);
-  if (d) { try { a.currentTime = Math.max(0, Math.min(d, frac * d)); } catch {} }
+  if (d && !a._wa) { try { a.currentTime = Math.max(0, Math.min(d, frac * d)); } catch {} }
 }
-function stopVp() { if (vplay) { try { vplay.audio.pause(); } catch {} vplay = null; } vpUpdate(); }
+function stopVp() { if (vplay) { try { vplay.audio.pause(); } catch {} try { if (vplay.audio.close) vplay.audio.close(); } catch {} vplay = null; } vpUpdate(); }
 function viewVideoMsg(m) {
   const url = m.media.url;
   const { o, close } = sheet(`<div style="padding:0 16px"><video src="${url}" poster="${m.media.thumb}" controls autoplay playsinline style="width:100%;border-radius:20px;display:block;max-height:62vh;background:#000"></video>
