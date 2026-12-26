@@ -248,6 +248,15 @@ button{cursor:pointer;border:0;background:none}
 .pick button{position:relative;height:104px;border-radius:14px;overflow:hidden;background:var(--soft);padding:0}
 .pick img{width:100%;height:100%;object-fit:cover;display:block}
 .pick .tick2{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center}
+.nbanner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-140%);width:calc(100% - 24px);max-width:456px;background:#111;color:#fff;border-radius:20px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:85;transition:transform .3s ease;box-shadow:0 8px 30px #0006;text-align:left;box-sizing:border-box}
+.nbanner.show{transform:translateX(-50%) translateY(0)}
+.nbanner .fav{width:42px;height:42px;flex:none}
+.nbanner .bt{flex:1;min-width:0;font-size:14px;line-height:19px}
+.nbanner .bt b{display:block}
+.nbanner .bt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.swt{-webkit-appearance:none;appearance:none;width:52px;height:32px;border-radius:16px;background:#c7c7c7;position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.swt::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px #0004}
+.swt:checked{background:#1a73e8}.swt:checked::after{left:23px}
 .link{color:var(--blue);font-weight:700;font-size:14px;min-height:44px}
 .srow .tick{margin-left:auto}
 
@@ -382,6 +391,7 @@ const P = {
   mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
   slash: '<path d="M3 3l18 18"/>',
   grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  bellOn: '<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 20a2 2 0 003.4 0"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
   link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
@@ -586,11 +596,20 @@ function fmtTime(ts) {
 const isUnread = c => !!c.lastSenderUid && c.lastSenderUid !== me.uid && tsSec(c.updatedAt) > tsSec(c.readAt?.[me.uid]);
 function updateDot() {
   const el = document.getElementById("chatDot"); if (el) el.hidden = !chats.some(isUnread);
+  updateBadge();
 }
 function startChats() {
   if (unsubChats && chatsUid === me.uid) return;
   stopChats(); chatsUid = me.uid;
+  let first = true; const alerted = {};
   unsubChats = onSnapshot(query(collection(db, "conversations"), where("members", "array-contains", me.uid)), snap => {
+    snap.docChanges().forEach(ch => {
+      if (ch.type === "removed") return;
+      const c = { id: ch.doc.id, ...ch.doc.data({ serverTimestamps: "estimate" }) }, ts = tsSec(c.updatedAt), prev = alerted[c.id] || 0;
+      alerted[c.id] = Math.max(prev, ts);
+      if (!first && ts > prev && c.lastSenderUid && c.lastSenderUid !== me.uid && c.members?.includes(me.uid)) alertMessage(c);
+    });
+    first = false;
     chats = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).filter(c => c.members?.length === 2 && c.lastSenderUid)
       .sort((a, b) => tsSec(b.updatedAt) - tsSec(a.updatedAt));
     Promise.all(chats.map(c => getProfile(otherOf(c)).catch(() => null))).then(() => { if (view === "chats") render(); else updateDot(); });
@@ -754,11 +773,12 @@ function bindAvatars(root) {
     el.addEventListener("contextmenu", e => { e.preventDefault(); stop(); viewAvatar(el.dataset.avatar); });
   });
 }
-let pendingLink = (() => { try { const q = new URLSearchParams(location.search); if (q.get("post")) return { post: q.get("post") }; if (q.get("u")) return { u: q.get("u") }; } catch {} return null; })();
+let pendingLink = (() => { try { const q = new URLSearchParams(location.search); if (q.get("post")) return { post: q.get("post") }; if (q.get("u")) return { u: q.get("u") }; if (q.get("chat")) return { chat: q.get("chat") }; } catch {} return null; })();
 async function handleLink(l) {
   try { history.replaceState(null, "", location.pathname); } catch {}
   try {
     if (l.post) await openPostById(l.post, "home");
+    else if (l.chat) await openChat(l.chat, "chats");
     else if (l.u) { const r = await searchUser(l.u); if (r && r !== "none") await openUser(r.uid); else toast("Account not found."); }
   } catch (e) { toast(errMsg(e)); }
 }
@@ -1066,16 +1086,6 @@ async function cleanupCall(id) {
     const w2 = writeBatch(db); w2.delete(doc(db, "calls", id)); await w2.commit();
   } catch {}
 }
-function ringStart() {
-  ringStop();
-  try { if (navigator.vibrate) navigator.vibrate([500, 300, 500]); } catch {}
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ringCtx = ringCtx || new AC();
-    const beep = () => { if (!ringCtx || ringCtx.state === "closed") return; const o = ringCtx.createOscillator(), g = ringCtx.createGain(); o.frequency.value = 440; g.gain.value = 0.08; o.connect(g); g.connect(ringCtx.destination); o.start(); o.stop(ringCtx.currentTime + 0.35); try { if (navigator.vibrate) navigator.vibrate(300); } catch {} };
-    beep(); ringTimer = setInterval(beep, 1800);
-  } catch {}
-}
-function ringStop() { clearInterval(ringTimer); ringTimer = null; try { if (navigator.vibrate) navigator.vibrate(0); } catch {} }
 const callAv = u => u?.photo ? `<img src="${u.photo}" alt="">` : esc((u?.name || "?").charAt(0).toUpperCase());
 const cbtn = (id, ico, label, cls = "", pressed) => `<div><button class="cb ${cls}" id="${id}" ${pressed === undefined ? "" : `aria-pressed="${pressed}"`} aria-label="${label}">${ic(ico, 28, cls ? "#ffffff" : "#ffffff")}</button><div class="lbl">${label}</div></div>`;
 
@@ -1087,11 +1097,12 @@ function showIncoming(d) {
   o.innerHTML = `<div class="cinfo"><div class="cav">${callAv(u || { name: d.callerName })}</div><div style="font-size:26px;font-weight:700" id="inName">${esc(d.callerName || "")}</div><div style="margin-top:6px;opacity:.85">Incoming ${d.callType === "video" ? "video" : "audio"} call…</div></div>
     <div class="cctl">${cbtn("inNo", P.phone, "Decline", "end")}${cbtn("inYes", d.callType === "video" ? P.video : P.phone, "Accept", "acc")}</div>`;
   document.body.appendChild(o); ringStart();
+  sysNotify("Incoming " + (d.callType === "video" ? "video" : "audio") + " call", (profileCache[d.callerUid]?.name || d.callerName || "Someone") + " is calling you", { tag: "call", sticky: true, vibrate: [500, 300, 500, 300, 500], url: "./" });
   o.querySelector("#inNo").onclick = () => { hideIncoming(); rejectCall(d); };
   o.querySelector("#inYes").onclick = () => answerCall(d);
   incoming.timer = setTimeout(() => { if (incoming && incoming.id === d.id) hideIncoming(); }, 45000);
 }
-function hideIncoming() { if (incoming) clearTimeout(incoming.timer); incoming = null; ringStop(); const o = document.getElementById("incomingUI"); if (o) o.remove(); }
+function hideIncoming() { if (incoming) clearTimeout(incoming.timer); incoming = null; ringStop(); closeNotif("call"); const o = document.getElementById("incomingUI"); if (o) o.remove(); }
 async function rejectCall(d) { try { const b = writeBatch(db); b.update(doc(db, "calls", d.id), { status: "rejected" }); await b.commit(); } catch {} }
 async function getMedia(type) { return navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" ? { facingMode: "user" } : false }); }
 const pushCand = (c, sub, data) => { const b = writeBatch(db); b.set(doc(collection(db, "calls", c.id, sub)), { candidate: data }); b.commit().catch(() => {}); };
@@ -1153,11 +1164,11 @@ async function flipCamera(c, btn) {
 const callStat = (c, s) => { const el = document.getElementById("cStat"); if (el) el.textContent = s; };
 function attachRemote(c, stream) { const v = document.getElementById("cRemote"); if (v && v.srcObject !== stream) { v.srcObject = stream; v.play && v.play().catch(() => {}); } }
 function markConnected(c) {
-  if (c.started) return; c.started = Date.now(); clearTimeout(c.ringTimeout);
+  ringStop(); if (c.started) return; c.started = Date.now(); clearTimeout(c.ringTimeout);
   c.timer = setInterval(() => { const s = Math.floor((Date.now() - c.started) / 1000); callStat(c, Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")); }, 1000); callStat(c, "0:00");
 }
 function finishLocal(c, msg) {
-  if (!c || c.done) return; c.done = true;
+  ringStop(); if (!c || c.done) return; c.done = true;
   clearTimeout(c.ringTimeout); clearInterval(c.timer); c.unsubs.forEach(u => { try { u(); } catch {} });
   try { c.local.getTracks().forEach(t => t.stop()); } catch {} try { c.pc.close(); } catch {}
   const o = document.getElementById("callUI"); if (o) o.remove();
@@ -1206,7 +1217,7 @@ async function startCall(uid, type) {
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     const b = writeBatch(db);
     b.set(ref, { callerUid: me.uid, calleeUid: uid, participants: [me.uid, uid], callerName: me.name, callType: type, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
-    await b.commit();
+    await b.commit(); ringbackStart();
     c.ready = true; c.queue.splice(0).forEach(s => pushCand(c, "callerCandidates", s));
     watchCall(c, ref); watchCandidates(c, "calleeCandidates");
     c.ringTimeout = setTimeout(() => { if (!c.started) endCall(c, true, "No answer"); }, 45000);
@@ -1229,11 +1240,136 @@ async function answerCall(d) {
 }
 window.addEventListener("pagehide", () => { if (call) endCall(call, true); });
 
+/* ---------- alerts: sounds, vibration, banners, phone notifications ---------- */
+const prefGet = (k, d = true) => { const v = lsGet("zoc.pref." + k); return v === null ? d : v === "1"; };
+const prefSet = (k, v) => lsSet("zoc.pref." + k, v ? "1" : "0");
+let actx = null, swReg = null;
+function audioCtx() { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!actx || actx.state === "closed") actx = new AC(); return actx; }
+function unlockAudio() { const c = audioCtx(); if (c && c.state === "suspended") c.resume().catch(() => {}); }
+["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+function tone(freq, at, dur, vol = 0.12, type = "sine") {
+  const c = audioCtx(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+  o.connect(g); g.connect(c.destination); o.start(s); o.stop(s + dur + 0.05);
+}
+const SOUNDS = {
+  message() { tone(880, 0, 0.14, 0.12); tone(1319, 0.13, 0.22, 0.12); },
+  notify() { tone(740, 0, 0.18, 0.09); tone(988, 0.15, 0.18, 0.07); }
+};
+function playSound(kind) { if (!prefGet("sound")) return; try { unlockAudio(); if (SOUNDS[kind]) SOUNDS[kind](); } catch {} }
+function buzz(p) { if (!prefGet("vibrate")) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch {} }
+function ringLoop(fn, every, vib) {
+  ringStop();
+  const run = () => { try { unlockAudio(); fn(); if (vib) buzz(vib); } catch {} };
+  run(); ringTimer = setInterval(run, every);
+}
+function ringStart() { ringLoop(() => { if (prefGet("ringtone")) [523, 659, 784, 659].forEach((f, i) => tone(f, i * 0.2, 0.22, 0.14)); }, 2400, [400, 200, 400]); }
+function ringbackStart() { ringLoop(() => { tone(425, 0, 0.45, 0.06); tone(425, 0.6, 0.45, 0.06); }, 3200, 0); }
+function ringStop() { clearInterval(ringTimer); ringTimer = null; try { if (navigator.vibrate) navigator.vibrate(0); } catch {} }
+
+let bannerEl = null, bannerTimer = null;
+function banner({ title, body, user, onTap }) {
+  if (bannerEl) { bannerEl.remove(); clearTimeout(bannerTimer); }
+  const el = document.createElement("button"); el.className = "nbanner"; el.setAttribute("role", "alert");
+  const av = user?.photo ? `<img src="${user.photo}" alt="">` : esc((title || "?").charAt(0).toUpperCase());
+  el.innerHTML = `<span class="fav">${av}</span><span class="bt"><b>${esc(title)}</b><span>${esc(body)}</span></span>`;
+  document.body.appendChild(el); bannerEl = el;
+  requestAnimationFrame(() => el.classList.add("show"));
+  const hide = () => { el.classList.remove("show"); setTimeout(() => el.remove(), 350); if (bannerEl === el) bannerEl = null; };
+  el.onclick = () => { hide(); if (onTap) onTap(); };
+  bannerTimer = setTimeout(hide, 4500);
+}
+const notifPerm = () => ("Notification" in window ? Notification.permission : "unsupported");
+async function initSW() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    swReg = await navigator.serviceWorker.register("sw.js");
+    navigator.serviceWorker.addEventListener("message", e => {
+      if (e.data && e.data.open) { try { const q = new URL(e.data.open, location.href).searchParams; const l = q.get("chat") ? { chat: q.get("chat") } : q.get("post") ? { post: q.get("post") } : null; if (l) handleLink(l); } catch {} }
+    });
+  } catch {}
+}
+async function sysNotify(title, body, o = {}) {
+  if (!prefGet("system") || notifPerm() !== "granted") return;
+  if (document.visibilityState === "visible" && !o.force) return;
+  try {
+    const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+    const opt = { body, icon: "logo.png", badge: "logo.png", tag: o.tag, renotify: !!o.tag, vibrate: o.vibrate || [200, 100, 200], data: { url: o.url || "./" }, requireInteraction: !!o.sticky };
+    if (reg && reg.showNotification) await reg.showNotification(title, opt); else new Notification(title, opt);
+  } catch {}
+}
+async function closeNotif(tag) {
+  try { const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()); if (reg) (await reg.getNotifications({ tag })).forEach(n => n.close()); } catch {}
+}
+function updateBadge() {
+  const n = (chats ? chats.filter(isUnread).length : 0) + (notifs ? notifs.filter(x => !x.read).length : 0);
+  document.title = n ? "(" + n + ") Zoc" : "Zoc";
+  try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch {}
+}
+async function alertMessage(c) {
+  const uid = otherOf(c); let u = profileCache[uid];
+  if (!u) { try { u = await getProfile(uid); } catch {} }
+  const name = u?.name || "New message", text = c.lastText || "New message";
+  const here = view === "chat" && curChat && curChat.uid === uid && document.visibilityState === "visible";
+  playSound("message");
+  if (here) return;
+  buzz([120, 60, 120]);
+  if (document.visibilityState === "visible") banner({ title: name, body: text, user: u, onTap: () => openChat(uid, "chats") });
+  else sysNotify(name, text, { tag: "chat-" + uid, url: "./?chat=" + uid });
+}
+async function alertNotif(n) {
+  const u = profileCache[n.fromUid] || null;
+  const text = (n.fromUsername || "Someone") + " " + (n.type === "like" ? "liked your post." : n.type === "comment" ? "commented: " + (n.text || "") : "started following you.");
+  playSound("notify"); buzz([100]);
+  if (document.visibilityState === "visible") { if (view !== "notifs") banner({ title: "Zoc", body: text, user: u, onTap: () => openNotifs() }); }
+  else sysNotify("Zoc", text, { tag: "n-" + n.id, url: "./" });
+}
+function openAlertSettings() {
+  const row = (id, ico, label, on) => `<label class="srow" style="cursor:pointer"><span class="ic">${ic(ico)}</span><span style="flex:1">${label}</span><input type="checkbox" role="switch" class="swt" id="${id}" ${on ? "checked" : ""} aria-label="${label}"></label>`;
+  const perm = notifPerm();
+  const permHTML = perm === "granted" ? `<p class="muted" style="margin:0 20px 8px;font-size:13px">Phone notifications are on.</p>`
+    : perm === "denied" ? `<p class="muted" style="margin:0 20px 8px;font-size:13px;line-height:19px">Notifications are blocked for this site. Open Chrome → ⋮ → Settings → Site settings → Notifications and allow this site.</p>`
+    : perm === "unsupported" ? `<p class="muted" style="margin:0 20px 8px;font-size:13px">This browser can’t show phone notifications.</p>`
+    : `<div style="padding:0 16px 8px"><button class="btn primary" id="pAllow">Turn on phone notifications</button></div>`;
+  const { o } = sheet(`<div style="padding:0 20px 8px;font-weight:700;font-size:17px">Notifications and sounds</div>
+    ${row("pSound", P.bell, "Message and activity sounds", prefGet("sound"))}
+    ${row("pRing", P.phone, "Call ringtone", prefGet("ringtone"))}
+    ${row("pVib", P.bell, "Vibration", prefGet("vibrate"))}
+    ${row("pSys", P.bell, "Show phone notifications", prefGet("system"))}
+    ${permHTML}
+    <div style="padding:0 16px"><button class="btn soft" id="pTest">Play test sound</button></div>`);
+  const g = id => o.querySelector("#" + id);
+  g("pSound").onchange = e => prefSet("sound", e.target.checked);
+  g("pRing").onchange = e => prefSet("ringtone", e.target.checked);
+  g("pVib").onchange = e => prefSet("vibrate", e.target.checked);
+  g("pSys").onchange = e => prefSet("system", e.target.checked);
+  g("pTest").onclick = () => { unlockAudio(); SOUNDS.message(); buzz([120, 60, 120]); };
+  const allow = g("pAllow");
+  if (allow) allow.onclick = async () => { const p = await Notification.requestPermission(); toast(p === "granted" ? "Phone notifications are on" : "Notifications were not allowed"); o.remove(); if (p === "granted") sysNotify("Zoc", "Notifications are on", { force: true, tag: "test" }); };
+}
+let askedNotif = lsGet("zoc.askedNotif") === "1";
+function maybeAskNotif() {
+  if (askedNotif || notifPerm() !== "default") return; askedNotif = true; lsSet("zoc.askedNotif", "1");
+  setTimeout(() => {
+    if (!me || view === "auth") return;
+    const { o, close } = sheet(`<div style="padding:4px 20px 12px;text-align:center"><div style="font-size:19px;font-weight:700;margin-bottom:8px">Turn on notifications?</div>
+      <p class="muted" style="font-size:14px;line-height:21px;margin:0 0 16px">Get a sound and an alert when someone messages or calls you.</p>
+      <div style="display:flex;gap:10px"><button class="btn soft" id="nNo">Not now</button><button class="btn primary" id="nYes">Turn on</button></div></div>`);
+    o.querySelector("#nNo").onclick = close;
+    o.querySelector("#nYes").onclick = async () => { close(); const p = await Notification.requestPermission(); if (p === "granted") sysNotify("Zoc", "Notifications are on", { force: true, tag: "test" }); };
+  }, 2500);
+}
+
 /* ---------- notifications ---------- */
 function startNotifs() {
   if (unsubNotifs && notifsUid === me.uid) return;
   stopNotifs(); notifsUid = me.uid; notifCleaned = false;
+  let first = true;
   unsubNotifs = onSnapshot(query(collection(db, "notifications"), where("toUid", "==", me.uid)), snap => {
+    if (!first) snap.docChanges().forEach(ch => { if (ch.type === "added") { const n = { id: ch.doc.id, ...ch.doc.data({ serverTimestamps: "estimate" }) }; if (!n.read) alertNotif(n); } });
+    first = false;
     notifs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).sort((a, b) => tsSec(b.createdAt) - tsSec(a.createdAt));
     updateBell(); if (view === "notifs") render();
     if (!notifCleaned) {
@@ -1247,6 +1383,7 @@ function stopNotifs() { if (unsubNotifs) unsubNotifs(); unsubNotifs = null; noti
 function updateBell() {
   const el = document.getElementById("bellDot"); if (!el) return;
   const c = notifs.filter(n => !n.read).length; el.hidden = !c; el.textContent = c > 9 ? "9+" : String(c);
+  updateBadge();
 }
 async function openNotifs() {
   notifNew = new Set(notifs.filter(n => !n.read).map(n => n.id)); notifPrepared = false;
@@ -1838,6 +1975,7 @@ function render() {
   if (!ready) return;
   if (!me || view === "auth") return renderAuth();
   if (pendingLink) { const l = pendingLink; pendingLink = null; handleLink(l); }
+  maybeAskNotif();
   if (chatsUid !== me.uid) startChats();
   if (notifsUid !== me.uid) startNotifs();
   if (callsUid !== me.uid) startCalls();
@@ -2091,9 +2229,11 @@ function openMenu() {
   const { o, close } = sheet(`
     <button class="srow" id="mEdit"><span class="ic">${ic(P.edit)}</span>Edit profile</button>
     <button class="srow" id="mSwitch"><span class="ic">${ic(P.swap)}</span>Switch account</button>
+    <button class="srow" id="mAlerts"><span class="ic">${ic(P.bell)}</span>Notifications and sounds</button>
     <button class="srow danger" id="mOut"><span class="ic">${ic(P.out, 24, "#c5221f")}</span>Log out</button>`);
   o.querySelector("#mEdit").onclick = () => { close(); view = "edit"; render(); };
   o.querySelector("#mSwitch").onclick = () => { close(); openSwitch(); };
+  o.querySelector("#mAlerts").onclick = () => { close(); openAlertSettings(); };
   o.querySelector("#mOut").onclick = async () => { close(); await logOutCurrent(); };
 }
 function openSwitch() {
@@ -2408,7 +2548,7 @@ function renderEdit() {
     }
   } catch { me = null; }
   authMode = accounts.length ? "chooser" : "login";
-  ready = true; render();
+  ready = true; initSW(); render();
 })();
 </script>
 </body>
