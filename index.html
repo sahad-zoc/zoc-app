@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>Zoc</title>
 <link rel="manifest" href="manifest.json">
+<script src="push-config.js"></script>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -290,7 +291,7 @@ button{cursor:pointer;border:0;background:none}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, collection, query, where, getCountFromServer, Timestamp, orderBy, limit, onSnapshot, arrayUnion, writeBatch, serverTimestamp, increment }
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, getCountFromServer, deleteField, Timestamp, orderBy, limit, onSnapshot, arrayUnion, writeBatch, serverTimestamp, increment }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -478,7 +479,7 @@ async function resolveLoginId(input) {
 async function finishLogin(slot) {
   me = await loadProfile(auth.currentUser.uid);
   if (!me) { await signOut(auth).catch(() => {}); throw new Error("This account has no profile."); }
-  upsertAcc(slot, me); pendingSlot = ""; prefill = ""; notice = ""; view = "home";
+  upsertAcc(slot, me); pendingSlot = ""; prefill = ""; notice = ""; view = "home"; registerPushAll();
 }
 async function logIn(input, pw) {
   const slot = pendingSlot || slotId(); use(slot);
@@ -507,7 +508,7 @@ async function signUp(name, username, email, pw) {
     await b.commit();
   } catch (e) { await cred.user.delete().catch(() => {}); throw e; }
   me = { uid, name, username, loginId, bio: "", photo: "", followersCount: 0, postsCount: 0 };
-  upsertAcc(slot, me); pendingSlot = ""; view = "home";
+  upsertAcc(slot, me); pendingSlot = ""; view = "home"; registerPushAll();
 }
 async function saveProfile({ name, username, bio, photo }) {
   const uid = auth.currentUser.uid, b = writeBatch(db);
@@ -544,6 +545,7 @@ async function setFollow(uid, on) {
   if (on) { b.set(followRef(uid), { followerUid: me.uid, followedUid: uid, createdAt: serverTimestamp() }); b.set(nref, notifBase("follow", uid)); }
   else { b.delete(followRef(uid)); b.delete(nref); }
   await b.commit(); feed = null; stories = null;
+  if (on) pushTo(uid, { kind: "follow", title: "Zoc", body: me.username + " started following you.", url: "./", tag: "follow-" + me.uid });
   if (followingSet && followingUid === me.uid) { if (on) followingSet.add(uid); else followingSet.delete(uid); }
 }
 const byNewest = (a, b) => (b.createdAt?.seconds || 9e12) - (a.createdAt?.seconds || 9e12);
@@ -670,6 +672,7 @@ async function sendMessage({ type = "text", text = "", mediaData = "", to = null
   const b2 = writeBatch(db);
   b2.set(doc(collection(db, "conversations", cid, "messages")), msg);
   await b2.commit();
+  pushTo(other, { kind: "message", title: me.name, body: (share && !text ? "Shared " + shareLabel(share) : media ? "Video" : type === "image" ? "Photo" : type === "audio" ? "Voice message" : text).slice(0, 100), url: "./?chat=" + me.uid, tag: "chat-" + me.uid });
 }
 
 /* ---------- video playback, share, download ---------- */
@@ -1180,6 +1183,7 @@ async function endCall(c, notify, msg) {
     try {
       const b = writeBatch(db), f = (c.role === "caller" && !c.started) ? { status: "missed", missedAt: serverTimestamp() } : { status: "ended", endedAt: serverTimestamp() };
       b.update(doc(db, "calls", c.id), f); await b.commit();
+      if (c.role === "caller" && !c.started) pushTo(c.peer, { kind: "missed", title: "Missed call", body: me.name, url: "./", tag: "call" });
     } catch {}
   }
   finishLocal(c, msg);
@@ -1218,6 +1222,7 @@ async function startCall(uid, type) {
     const b = writeBatch(db);
     b.set(ref, { callerUid: me.uid, calleeUid: uid, participants: [me.uid, uid], callerName: me.name, callType: type, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
     await b.commit(); ringbackStart();
+    pushTo(uid, { kind: "call", title: "Incoming " + (type === "video" ? "video" : "audio") + " call", body: me.name + " is calling you", url: "./?call=1", tag: "call" });
     c.ready = true; c.queue.splice(0).forEach(s => pushCand(c, "callerCandidates", s));
     watchCall(c, ref); watchCandidates(c, "calleeCandidates");
     c.ringTimeout = setTimeout(() => { if (!c.started) endCall(c, true, "No answer"); }, 45000);
@@ -1239,6 +1244,59 @@ async function answerCall(d) {
   } catch (e) { toast(errMsg(e)); finishLocal(c); rejectCall(d); }
 }
 window.addEventListener("pagehide", () => { if (call) endCall(call, true); });
+
+/* ---------- push: notifications while the app is closed ---------- */
+const PUSH_URL = window.ZOC_PUSH_URL || "";     // address of the free Cloudflare worker (set in push-config.js)
+const VAPID_PUBLIC = "BCifPePNcSegO3EOv-e5W_5R-P0sQDxLNfp35tV1edj6KclhygrG6V8_EHpiLSnYQJ_F0A4nzh89KH5vecq9uuo";
+let pushActive = false;
+const pushCache = {};
+const b64uToU8 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const bin = atob(s + "=".repeat((4 - s.length % 4) % 4)); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
+async function getPushSub(create) {
+  if (!PUSH_URL || !("serviceWorker" in navigator) || !("PushManager" in window) || notifPerm() !== "granted") return null;
+  const reg = swReg || await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(VAPID_PUBLIC) });
+  return sub;
+}
+const pushKey = async sub => (await sha256Hex(sub.endpoint)).slice(0, 32);
+async function savePushSub(db_, uid, sub) {
+  const key = await pushKey(sub), mark = "zoc.push." + uid, stamp = key + ":" + Math.floor(Date.now() / 6048e5);
+  if (lsGet(mark) === stamp) return;
+  const j = sub.toJSON(), b = writeBatch(db_);
+  b.set(doc(db_, "pushSubs", uid), { uid, subs: { [key]: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, updatedAt: serverTimestamp() } } }, { merge: true });
+  await b.commit(); lsSet(mark, stamp);
+}
+async function registerPushAll() {
+  if (!PUSH_URL || !prefGet("system")) return;
+  try {
+    const sub = await getPushSub(true); if (!sub) return;
+    let ok = false;
+    for (const a of accounts) {
+      try { const i = inst(a.slot); await authReady(i.auth); if (i.auth.currentUser) { await savePushSub(i.db, a.uid, sub); ok = true; } } catch {}
+    }
+    pushActive = ok;
+  } catch {}
+}
+async function unregisterPush(uid, db_) {
+  try {
+    const sub = await getPushSub(false); if (!sub) return;
+    const b = writeBatch(db_); b.update(doc(db_, "pushSubs", uid), { ["subs." + await pushKey(sub)]: deleteField() });
+    await b.commit(); lsSet("zoc.push." + uid, "");
+  } catch {}
+}
+async function pushTo(toUid, payload) {
+  if (!PUSH_URL || !toUid || toUid === me.uid) return;
+  try {
+    let c = pushCache[toUid];
+    if (!c || Date.now() - c.t > 300000) {
+      const s = await getDoc(doc(db, "pushSubs", toUid));
+      c = pushCache[toUid] = { t: Date.now(), subs: s.exists() ? Object.values(s.data().subs || {}).map(x => ({ endpoint: x.endpoint, p256dh: x.p256dh, auth: x.auth })) : [] };
+    }
+    if (!c.subs.length) return;
+    const token = await auth.currentUser.getIdToken();
+    fetch(PUSH_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ subs: c.subs, payload }) }).catch(() => {});
+  } catch {}
+}
 
 /* ---------- alerts: sounds, vibration, banners, phone notifications ---------- */
 const prefGet = (k, d = true) => { const v = lsGet("zoc.pref." + k); return v === null ? d : v === "1"; };
@@ -1294,6 +1352,7 @@ async function initSW() {
 async function sysNotify(title, body, o = {}) {
   if (!prefGet("system") || notifPerm() !== "granted") return;
   if (document.visibilityState === "visible" && !o.force) return;
+  if (pushActive && !o.force) return;
   try {
     const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
     const opt = { body, icon: "logo.png", badge: "logo.png", tag: o.tag, renotify: !!o.tag, vibrate: o.vibrate || [200, 100, 200], data: { url: o.url || "./" }, requireInteraction: !!o.sticky };
@@ -1339,15 +1398,16 @@ function openAlertSettings() {
     ${row("pVib", P.bell, "Vibration", prefGet("vibrate"))}
     ${row("pSys", P.bell, "Show phone notifications", prefGet("system"))}
     ${permHTML}
+    <p class="muted" style="margin:0 20px 10px;font-size:13px;line-height:19px">${!PUSH_URL ? "Alerts while the app is closed are not set up yet." : pushActive ? "You will also get alerts when the app is closed." : "Alerts while the app is closed turn on after you allow phone notifications."}</p>
     <div style="padding:0 16px"><button class="btn soft" id="pTest">Play test sound</button></div>`);
   const g = id => o.querySelector("#" + id);
   g("pSound").onchange = e => prefSet("sound", e.target.checked);
   g("pRing").onchange = e => prefSet("ringtone", e.target.checked);
   g("pVib").onchange = e => prefSet("vibrate", e.target.checked);
-  g("pSys").onchange = e => prefSet("system", e.target.checked);
+  g("pSys").onchange = e => { prefSet("system", e.target.checked); if (e.target.checked) registerPushAll(); else { pushActive = false; accounts.forEach(a => unregisterPush(a.uid, inst(a.slot).db)); } };
   g("pTest").onclick = () => { unlockAudio(); SOUNDS.message(); buzz([120, 60, 120]); };
   const allow = g("pAllow");
-  if (allow) allow.onclick = async () => { const p = await Notification.requestPermission(); toast(p === "granted" ? "Phone notifications are on" : "Notifications were not allowed"); o.remove(); if (p === "granted") sysNotify("Zoc", "Notifications are on", { force: true, tag: "test" }); };
+  if (allow) allow.onclick = async () => { const p = await Notification.requestPermission(); toast(p === "granted" ? "Phone notifications are on" : "Notifications were not allowed"); o.remove(); if (p === "granted") { sysNotify("Zoc", "Notifications are on", { force: true, tag: "test" }); registerPushAll(); } };
 }
 let askedNotif = lsGet("zoc.askedNotif") === "1";
 function maybeAskNotif() {
@@ -1358,7 +1418,7 @@ function maybeAskNotif() {
       <p class="muted" style="font-size:14px;line-height:21px;margin:0 0 16px">Get a sound and an alert when someone messages or calls you.</p>
       <div style="display:flex;gap:10px"><button class="btn soft" id="nNo">Not now</button><button class="btn primary" id="nYes">Turn on</button></div></div>`);
     o.querySelector("#nNo").onclick = close;
-    o.querySelector("#nYes").onclick = async () => { close(); const p = await Notification.requestPermission(); if (p === "granted") sysNotify("Zoc", "Notifications are on", { force: true, tag: "test" }); };
+    o.querySelector("#nYes").onclick = async () => { close(); const p = await Notification.requestPermission(); if (p === "granted") { sysNotify("Zoc", "Notifications are on", { force: true, tag: "test" }); registerPushAll(); } };
   }, 2500);
 }
 
@@ -1805,6 +1865,7 @@ async function toggleLike(id) {
     if (liked) { b.delete(ref); b.update(pref, { likesCount: increment(-1) }); if (others) b.delete(nref); }
     else { b.set(ref, { postId: id, uid: me.uid, createdAt: serverTimestamp() }); b.update(pref, { likesCount: increment(1) }); if (others) b.set(nref, { ...notifBase("like", post.uid), postId: id, thumb: thumbUrl(post) }); }
     await b.commit();
+    if (!liked && others) pushTo(post.uid, { kind: "like", title: "Zoc", body: me.username + " liked your post.", url: "./", tag: "like-" + id + "-" + me.uid });
   } catch (e) {
     if (liked) myLikes.add(id); else myLikes.delete(id);
     patchPost(id, x => { x.likesCount = Math.max(0, (x.likesCount || 0) + (liked ? 1 : -1)); }); refreshActions(id);
@@ -1853,6 +1914,7 @@ async function openComments(id) {
       b.update(doc(db, "posts", id), { commentsCount: increment(1) });
       if (p.uid !== me.uid) b.set(doc(collection(db, "notifications")), { ...notifBase("comment", p.uid), postId: id, thumb: thumbUrl(p), text: text.slice(0, 80) });
       await b.commit();
+      if (p.uid !== me.uid) pushTo(p.uid, { kind: "comment", title: "Zoc", body: me.username + " commented: " + text.slice(0, 80), url: "./", tag: "comment-" + id });
       list.push({ id: cid, uid: me.uid, username: me.username, text });
       patchPost(id, x => { x.commentsCount = (x.commentsCount || 0) + 1; }); refreshActions(id);
       inp.value = ""; draw();
@@ -1955,13 +2017,14 @@ async function switchTo(slot) {
 function removeAccount(slot) {
   const a = accounts.find(x => x.slot === slot); if (!a) return;
   if (!confirm("Remove @" + a.username + " from this device? You can log in again anytime.")) return;
-  signOut(inst(slot).auth).catch(() => {});
+  unregisterPush(a.uid, inst(slot).db).then(() => signOut(inst(slot).auth)).catch(() => {});
   accounts = accounts.filter(x => x.slot !== slot); saveAcc();
   if (!accounts.length) authMode = "login";
   render();
 }
 async function logOutCurrent() {
   const slot = activeSlot; stopThread(); stopChats(); stopNotifs(); stopCalls(); if (call) endCall(call, true); beat(false);
+  await unregisterPush(me.uid, db);
   await signOut(auth).catch(() => {});
   accounts = accounts.filter(a => a.slot !== slot); saveAcc();
   me = null; activeSlot = ""; lsSet(ACT_KEY, ""); view = "home";
@@ -2548,7 +2611,7 @@ function renderEdit() {
     }
   } catch { me = null; }
   authMode = accounts.length ? "chooser" : "login";
-  ready = true; initSW(); render();
+  ready = true; initSW().then(() => registerPushAll()); render();
 })();
 </script>
 </body>
